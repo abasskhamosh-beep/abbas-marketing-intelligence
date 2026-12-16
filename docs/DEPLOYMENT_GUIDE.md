@@ -1,40 +1,80 @@
-# Deployment Guide
+# Deployment Guide — Abbas Marketing Intelligence
 
-**Status:** Proposed operational baseline — no deployment has been performed.
+**Status:** Planned deployment baseline. No production deployment or container stack was observed in the audited branch.
 
-## Target baseline
-- Linux VPS
-- Docker Compose for API, web, worker, PostgreSQL, and Redis as appropriate
-- Nginx reverse proxy
-- TLS certificates and automatic renewal
-- Separate development, staging, and production configuration
-- Persistent volumes and encrypted off-site backups
+## Environments
 
-## Configuration
-- Store secrets outside source control.
-- Provide validated environment-variable templates without real credentials.
-- Use separate credentials and databases per environment.
-- Restrict database and Redis network exposure.
-- Configure allowed hosts, CORS, trusted proxies, and secure cookies.
+- Local development: isolated database and non-production credentials.
+- Staging: production-like settings with sandbox integrations/test data.
+- Production: private infrastructure, managed secrets, backups, monitoring and controlled release.
 
-## Operations
-- Health/readiness endpoints
-- Structured logs with secret redaction
-- Metrics and error monitoring
-- Database backup and restore drills
-- Worker retry/dead-letter policy
-- Disk, queue, and database capacity monitoring
-- Documented upgrade and rollback procedures
+Never reuse production credentials in local or CI environments.
 
-## Deployment sequence
-1. Provision and harden the server.
-2. Configure DNS and TLS.
-3. Configure environment secrets.
-4. Start dependencies and apply migrations.
-5. Deploy API, workers, and web client.
-6. Run health checks and smoke tests.
-7. Verify backup and restore process.
-8. Monitor and document release status.
+## Target components
 
-## Pending
-Exact server sizing, domain topology, storage, monitoring provider, backup retention, and deployment commands depend on the inspected application and selected hosting environment.
+- FastAPI API process.
+- Celery worker process(es); scheduler only when required.
+- PostgreSQL.
+- Redis.
+- Object storage for report artifacts.
+- TLS reverse proxy/load balancer.
+- Secret manager and centralized logs/metrics.
+
+This is a target topology, not provisioned infrastructure.
+
+## Configuration categories
+
+| Category | Example | Handling |
+|---|---|---|
+| Runtime | APP_ENV | Non-secret |
+| API | API_BASE_URL | Non-secret |
+| Database | DATABASE_URL | Secret |
+| Redis | REDIS_URL | Secret |
+| Auth | signing key reference | Secret |
+| Encryption | credential key reference | Secret |
+| Storage | bucket/endpoint | Credentials secret |
+| AI | provider/model/key reference | Optional; key secret |
+| Integrations | OAuth secrets | Secret |
+
+Final variable names and validation belong in implemented application settings. Never put real credentials in docs or source control. Add .env.example with placeholders only when configuration code exists.
+
+## Local development target
+
+1. Install supported Python runtime and dependencies.
+2. Start PostgreSQL and Redis (Docker Compose may be used).
+3. Set local-only environment variables.
+4. Run Alembic migrations.
+5. Start FastAPI.
+6. Start Celery workers separately.
+7. Run pytest and lint/type checks.
+
+Current MVP instead uses SQLite and does not require PostgreSQL or Redis.
+
+## CI/CD
+
+Run tests/static checks on PRs, build immutable artifacts, deploy to staging after checks, run smoke/migration tests and require human approval for production promotion. Use gradual rollout and a documented rollback. Never automatically deploy a Draft PR.
+
+## Database and recovery
+
+Use Alembic. Verify backups before production migrations. Prefer expand/migrate/contract. Define RPO/RTO. Test restores regularly in isolation. Record migration duration and lock impact.
+
+## Security and observability
+
+TLS for external traffic; do not expose DB/Redis publicly. Restrict crawler worker egress. Use least-privilege service identities and secret rotation. Monitor request latency/errors, queue depth/retries, database/Redis health, provider quotas/freshness and crawler limits. Logs use correlation IDs and omit secrets.
+
+## Release checklist
+
+- [ ] CI and security gates pass on exact release commit.
+- [ ] Migrations tested and backup verified.
+- [ ] Secrets injected from secret manager.
+- [ ] TLS/network restrictions verified.
+- [ ] Health/readiness checks pass.
+- [ ] Workers and queues healthy.
+- [ ] Monitoring/alerts active.
+- [ ] Rollback tested.
+- [ ] Support/incident ownership assigned.
+- [ ] No critical/high unresolved security findings.
+
+## Current limitation
+
+No verified Docker Compose, production infrastructure, PostgreSQL, Redis, automated backups, deployment workflow or production monitoring exists in the audited branch. Do not treat this document as evidence those components are deployed.

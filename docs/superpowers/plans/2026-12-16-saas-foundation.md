@@ -1,0 +1,107 @@
+# SaaS Foundation Implementation Plan
+
+> For implementation: execute task-by-task using the Superpowers executing-plans workflow. Track each step with checkboxes.
+
+**Goal:** Convert the current unauthenticated SQLite MVP into the first secure tenant-aware backend foundation without breaking the existing skills catalog.
+
+**Architecture:** Keep a modular FastAPI monolith. Introduce PostgreSQL, SQLAlchemy and Alembic, then add identity, tenant membership and server-side authorization. Preserve read-only skill discovery and migrate project APIs under a versioned contract.
+
+**Tech Stack:** Python 3.11+, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic, PostgreSQL, pytest and GitHub Actions. Redis/Celery are deferred until a background-job feature is ready.
+
+**Spec:** docs/PRODUCT_REQUIREMENTS.md; docs/SYSTEM_ARCHITECTURE.md; docs/DATABASE_DESIGN.md; docs/API_SPECIFICATION.md; docs/SECURITY_PLAN.md.
+
+## Global Constraints
+- Do not modify main or merge PR #1 without explicit approval.
+- Preserve the current skills catalog and its read-only behavior.
+- No public customer data endpoint may remain unauthenticated after tenant foundation is enabled.
+- Derive tenant scope from authenticated membership; never trust a client-provided tenant_id.
+- Keep external integrations, crawler, AI execution and mutations out of this phase.
+- Do not silently discard SQLite project data; document/import it only through an explicit migration path.
+- Keep AI optional for core account/project operations.
+- Every schema change must use an Alembic migration.
+- Do not claim production readiness from unit tests alone.
+
+## Review Focus
+- Anonymous access to project endpoints must be denied after auth is introduced; add API tests.
+- Cross-tenant IDs must not expose or modify another tenant's data; add negative authorization tests.
+- Missing or revoked membership must deny access; add service/API tests.
+- Migrations from empty and prior schemas must be deterministic; add migration tests.
+- Existing catalog endpoints must remain read-only and functional; retain regression tests.
+
+---
+
+### Task 1: Application lifecycle and configuration
+
+**Files:** Modify app/main.py and pyproject.toml. Create app/core/config.py and tests/test_lifecycle.py.
+
+**Interfaces:** Typed settings loaded from environment; FastAPI lifespan context; current route behavior preserved.
+
+- [ ] Write lifecycle/config tests: clean startup/shutdown, invalid required config, local defaults without production secrets.
+- [ ] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
+- [ ] Implement validated settings and replace deprecated on_event startup with lifespan.
+- [ ] Run pytest -q; existing and new tests must pass.
+- [ ] Commit: refactor: use validated settings and FastAPI lifespan.
+
+### Task 2: PostgreSQL persistence and migrations
+
+**Files:** Create app/db/base.py, app/db/session.py, app/db/models/, alembic.ini, migrations/env.py, initial migration and tests/db/. Modify pyproject.toml and CI.
+
+**Interfaces:** SQLAlchemy engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
+
+- [ ] Write database session and metadata tests.
+- [ ] Add PostgreSQL service to CI and verify tests fail before implementation.
+- [ ] Add SQLAlchemy 2.x, PostgreSQL driver and Alembic dependencies.
+- [ ] Implement database session/configuration and initial migration.
+- [ ] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
+- [ ] Commit: feat: add PostgreSQL and Alembic foundation.
+
+Do not automatically delete or import any local SQLite file. A separate import command requires an agreed owner-to-tenant mapping.
+
+### Task 3: Identity, tenants and membership authorization
+
+**Files:** Create app/identity/, app/tenancy/, app/api/v1/auth.py, app/api/v1/tenants.py, tests/identity/ and tests/tenancy/.
+
+**Interfaces:** User identity model, authentication service, tenant/membership models, role policy, authenticated request dependency and tenant context dependency.
+
+**Decision to confirm before coding:** Recommended first release is first-party email/password auth with Argon2id hashing and revocable server-side sessions in Secure, HttpOnly cookies plus CSRF protection. External OIDC can follow. Do not store browser bearer tokens in localStorage.
+
+- [ ] Write signup/login/logout/session-revocation and membership tests.
+- [ ] Write negative tests for anonymous, revoked and wrong-role requests.
+- [ ] Implement identity/tenant models and Alembic migrations.
+- [ ] Implement authentication/session services and cookie/CSRF handling.
+- [ ] Implement tenant membership resolution and role checks.
+- [ ] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
+- [ ] Commit: feat: add tenant identity and membership authorization.
+
+### Task 4: Tenant-scoped projects and API versioning
+
+**Files:** Create app/api/v1/projects.py, app/projects/ and tests/projects/. Modify app/main.py and docs/API_SPECIFICATION.md.
+
+**Interfaces:** Project service accepts authenticated tenant context; all project operations are tenant-scoped; skills catalog remains read-only.
+
+- [ ] Write same-tenant project CRUD tests.
+- [ ] Write cross-tenant and anonymous access denial tests.
+- [ ] Implement tenant-scoped project repository/service.
+- [ ] Implement /api/v1/projects and consistent error responses.
+- [ ] Verify skills catalog endpoints remain unchanged.
+- [ ] Run pytest -q and OpenAPI checks.
+- [ ] Commit: feat: scope project API to authenticated tenants.
+
+Legacy /api/projects behavior must be explicitly deprecated behind authentication or removed only after a compatibility decision.
+
+### Task 5: CI quality gates and documentation
+
+**Files:** Modify .github/workflows/tests.yml, pyproject.toml, README.md, docs/PROJECT_AUDIT.md, docs/TEST_STRATEGY.md and docs/DEPLOYMENT_GUIDE.md.
+
+- [ ] Select and pin lint/type tools before adding checks.
+- [ ] Provision PostgreSQL in CI for migration and integration tests.
+- [ ] Run the complete CI-equivalent command set.
+- [ ] Update docs with actual commands and observed results.
+- [ ] Review diff for scope and secret leakage.
+- [ ] Commit: ci: add database and quality gates.
+
+## Execution order and release gate
+
+Tasks 1 and 2 establish lifecycle and persistence. Task 3 depends on Task 2. Task 4 depends on Tasks 2 and 3. Task 5 validates the integrated foundation. Redis/Celery, crawler, AI Gateway, provider integrations, billing, WordPress, Android and Windows are outside this plan.
+
+Accept only when tests run on the exact branch head, tenant-isolation negative tests pass, migrations are reproducible, the PR diff is reviewed and no critical security issue remains. This plan does not authorize merge or production deployment.

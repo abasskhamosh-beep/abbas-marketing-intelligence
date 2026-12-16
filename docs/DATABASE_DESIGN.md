@@ -1,42 +1,78 @@
-# Database Design
+# Database Design — Abbas Marketing Intelligence
 
-**Status:** Initial logical model — not a finalized physical schema.
+**Status:** Target logical model. The current SQLite schema contains only projects and is not tenant-aware.
 
-## Proposed entities
-- users
-- organizations
-- organization_memberships
-- roles and permissions
-- websites
-- encrypted_credentials
-- subscriptions, plans, payments, and usage_records
-- audit_logs
-- crawl_jobs, crawl_pages, and crawl_results
-- seo_issues
-- keywords and keyword_metrics
-- competitors and competitor_observations
-- reports
-- integrations and integration_credentials
-- automation_workflows and automation_runs
-- approvals
-- change_records and rollback_records
-- notifications
-- ai_providers and ai_usage_records
+## Principles
 
-## Data principles
-- Use stable primary keys and explicit foreign keys.
-- Add created_at/updated_at timestamps where appropriate.
-- Store timestamps in UTC.
-- Encrypt secrets and sensitive tokens; never store plaintext credentials.
-- Apply tenant ownership/scope to all tenant-owned records.
-- Add indexes based on measured query patterns.
-- Use migrations through Alembic; do not edit production schemas manually.
+- PostgreSQL for production.
+- SQLAlchemy 2.x models and Alembic migrations.
+- Non-null tenant_id on every tenant-owned record.
+- UTC timezone-aware timestamps.
+- Stable UUID identifiers for externally addressable resources unless a measured need dictates otherwise.
+- Provenance and observation time for external metrics.
+- No plaintext provider secrets in ordinary tables.
+
+## Logical entities
+
+| Domain | Entity | Purpose |
+|---|---|---|
+| Identity | users, user_sessions | Identity and revocable sessions |
+| Tenancy | tenants, memberships, invitations | Workspace and access |
+| Projects | projects, websites | Customer projects and verified hosts |
+| Integrations | integration_connections, credential_refs | Provider status and secret references |
+| SEO | crawl_jobs, crawled_pages, audit_findings | Crawl evidence and issues |
+| Research | keyword_observations, competitor_snapshots | Source-attributed metrics |
+| Content | content_items, content_revisions | Drafts and immutable revisions |
+| Workflow | workflow_definitions, workflow_runs | Versioned workflows and execution |
+| Approval | approval_requests, approval_decisions | Payload-bound authorization |
+| Automation | automation_rules | Bounded schedules and triggers |
+| Audit | audit_events | Append-only event history |
+| Reporting | report_jobs | Export lifecycle and artifact reference |
+| Billing | subscriptions, usage_records | Plans, periods and metering |
+
+This is a logical proposal, not an existing migration.
+
+## Relationships
+
+- Tenant owns memberships, projects, integration connections, workflow runs, reports and audit events.
+- Project belongs to one tenant and may own multiple websites.
+- Website belongs to one tenant/project.
+- Crawl jobs belong to a tenant/website; pages and findings belong to a crawl job.
+- Workflow run references an immutable workflow definition version.
+- Approval decisions reference one request and identify the acting user.
+- Content edits create revisions rather than destroying history.
+- Subscription and usage records are tenant-scoped.
 
 ## Tenant isolation
-Every tenant-owned read and write must be scoped to the authorized organization. Enforce this in service/repository layers and consider PostgreSQL row-level security as defense in depth. Test cross-tenant access explicitly.
 
-## Retention and deletion
-Define retention periods for crawl data, logs, reports, credentials, and account data. Deletion workflows must account for related records, backups, legal obligations, and audit requirements.
+- tenant_id is NOT NULL on tenant-owned tables.
+- Derive tenant context from authenticated membership; never trust a client-supplied tenant_id.
+- Use tenant-prefixed indexes for common access paths.
+- Use composite foreign keys where needed to ensure parent and child tenant match.
+- Test cross-tenant read, write, delete and inference denial.
+- Consider PostgreSQL RLS as defense in depth only after application checks and runtime-role policies are tested.
 
-## Pending
-Physical ERD, column definitions, constraints, indexes, partitioning, and migration plan require validated product scope and repository inspection.
+## Index candidates
+
+- memberships (tenant_id, user_id) unique.
+- projects (tenant_id, created_at).
+- websites (tenant_id, normalized_host) with product-defined uniqueness.
+- crawl_jobs (tenant_id, status, created_at).
+- crawled_pages (crawl_job_id, normalized_url) unique.
+- audit_findings (tenant_id, severity, created_at).
+- keyword_observations (tenant_id, keyword, provider, geography, observed_at).
+- workflow_runs (tenant_id, status, created_at).
+- audit_events (tenant_id, occurred_at).
+- usage_records (tenant_id, meter, period_start).
+
+Add indexes based on measured query patterns, not speculation.
+
+## Retention and migrations
+
+Define retention for sessions, security events, crawl artifacts, provider observations, AI metadata, exports and billing records. Tenant deletion must include object storage and integration revocation.
+
+Every schema change uses Alembic. CI tests fresh install and upgrade from supported prior schema. Use expand/migrate/contract for destructive changes. Never edit an applied migration.
+
+## Existing SQLite data
+
+Back up and deliberately migrate any existing SQLite project records. Do not assume production data exists or silently discard local records. Design a one-time import after the tenant ownership model is approved.
