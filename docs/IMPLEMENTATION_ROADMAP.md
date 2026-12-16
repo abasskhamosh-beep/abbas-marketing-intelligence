@@ -1,39 +1,98 @@
-# Implementation Roadmap
+# Implementation Roadmap — Abbas Marketing Intelligence
 
-**Status:** Proposed sequence; schedule and estimates pending audit.
+**Status:** Proposed phases based on repository audit 2026-12-16. No schedule is committed. Each phase requires evidence and acceptance.
 
-## Phase 0 — Source discovery and audit
-Identify the existing MVP/source repository or ZIP. Inventory files, dependencies, runtime, database, APIs, UI, tests, integrations, and deployment. Do not modify source during the initial audit.
+## Principles
 
-## Phase 1 — Product and technical foundation
-Confirm MVP scope, architecture decisions, environments, CI, configuration, database migrations, authentication, authorization, tenant model, logging, and health checks.
+Preserve main. Work on reviewed feature branches. Build shared backend and security before client expansion. Read-only analysis precedes external mutations. Do not infer functionality from a skill or connector name.
 
-## Phase 2 — SEO engine
-Implement safe crawl orchestration, technical SEO checks, evidence-backed issue records, crawl progress, pause/resume, and reproducible reports.
+## Phase 0 — Audit and baseline
 
-## Phase 3 — Marketing workflows
-Add content planning and rule-based marketing utilities with optional AI enhancement.
+Deliver nine project documents, reconcile repository facts, identify open decisions and preserve the current MVP.  
+**Gate:** review product assumptions, target users, scope and unresolved decisions.
 
-## Phase 4 — Integrations
-Add prioritized integrations such as Search Console, GA4, PageSpeed, WordPress, and selected SEO/ads providers. Show source, retrieval time, coverage, and limitations.
+## Phase 1 — SaaS/backend foundation
 
-## Phase 5 — Automation
-Add scoped workflows, approval gates, idempotent execution, audit logs, stop/revoke, and rollback where possible.
+- Replace FastAPI on_event startup with lifespan.
+- Add PostgreSQL, SQLAlchemy 2.x and Alembic.
+- Implement users, tenants, memberships, roles and secure auth.
+- Make projects tenant-scoped.
+- Add /api/v1 contracts, error envelope, pagination and request IDs.
+- Add audit events, local dev configuration and CI quality checks.
 
-## Phase 6 — SaaS and billing
-Add organization management, plans, subscriptions, server-side entitlements, usage metering, payment abstraction, and licensing.
+**Gate:** migration, auth, tenant isolation, API contract and backup/restore tests.
 
-## Phase 7 — WordPress Bridge
-Build an installable plugin, initially read-only, then approved writes with logs and safe rollback.
+## Phase 2 — Skill/workflow registry
 
-## Phase 8 — Client applications
-Deliver Android and Windows clients against the shared API; avoid a simple WebView-only Android deliverable.
+- Enrich 53 catalog entries with upstream version/source metadata.
+- Review license and packaging of full skill assets.
+- Classify skills as knowledge-only, tool-backed or native execution.
+- Define input/output schemas, permission manifests and evidence requirements.
+- Pilot a read-only SEO audit workflow.
 
-## Phase 9 — Security and quality
-Run automated, integration, end-to-end, performance, and security tests. Resolve release-blocking findings.
+**Gate:** no arbitrary SKILL.md execution; schema, untrusted-content and permission tests.
 
-## Phase 10 — Production operations
-Deploy with Docker Compose, Nginx, TLS, backups, monitoring, health checks, and documented recovery procedures.
+## Phase 3 — Secure SEO crawler
 
-## Phase gates
-Each phase requires a working increment, tests, documented limitations, security review, and explicit acceptance before moving to the next phase.
+- Isolated async workers and restricted egress.
+- SSRF-safe DNS/redirect validation, robots.txt, crawl budgets and limits.
+- Persist pages, metadata and evidence-backed findings.
+- Expose crawl job status and report APIs.
+
+**Gate:** private IP, redirect, rebinding, timeout, size and concurrency security tests.
+
+## Phase 4 — Web application
+
+Next.js/React/TypeScript workspace for projects, websites, audits, findings and reports; Persian/English, RTL/LTR, responsive, accessible and themed.
+
+**Gate:** E2E login, tenant boundaries, project and audit lifecycle.
+
+## Phase 5 — Research and data integrations
+
+Provider adapter contract; Search Console/Analytics after OAuth review; select licensed keyword/competitor data vendors; store freshness and provider limitations.
+
+**Gate:** verified test accounts, source timestamps, quotas, revoke/disconnect and no fabricated metrics.
+
+## Phase 6 — Content and optional AI Gateway
+
+Briefs, drafts, revisions, editorial workflow and optional AI provider abstraction. AI output remains draft until approved.
+
+**Gate:** prompt-injection/privacy tests, budget enforcement and approval audit.
+
+## Phase 7 — Governance and external actions
+
+Approval queue, bounded automation, audit and reconciliation. Add advertising and social integrations only where capabilities are verified; begin read-only.
+
+**Gate:** idempotency, spend/quantity bounds, payload-bound approval and rollback/compensation tests.
+
+## Phase 8 — Billing and reporting
+
+Subscriptions, usage metering, webhook processing and PDF/CSV/XLSX/JSON exports with tenant-scoped artifact storage.
+
+**Gate:** billing sandbox, webhook replay/signature, usage reconciliation and export authorization tests.
+
+## Phase 9 — WordPress Bridge
+
+Least-privilege plugin, secure site connection/revocation, diagnostics and approved sync.
+
+**Gate:** capability, nonce/REST, compatibility and uninstall tests.
+
+## Phase 10 — Android and Windows
+
+Android client and Tauri Windows client against shared API; secure storage, update/release and offline/error behavior.
+
+**Gate:** platform security, API compatibility, build/install and smoke tests.
+
+## Phase 11 — Production readiness
+
+Infrastructure, staged rollout, TLS, secrets, monitoring, backups, restore drills, load/security review and incident procedures.
+
+**Gate:** no unresolved critical/high security findings; SLO and rollback approved.
+
+## Critical dependencies
+
+Identity/tenancy precedes customer data exposure. Migrations precede domain expansion. Crawler security precedes public crawling. Provider contracts precede live metrics. Approval/audit precede mutations. Shared API stability precedes mobile/desktop release.
+
+## Open decisions
+
+Hosting/data residency, identity provider, billing provider, AI provider, keyword data provider, object storage, Android framework and Windows distribution.
