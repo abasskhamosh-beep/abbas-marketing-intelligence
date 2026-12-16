@@ -8,6 +8,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ami_test
+          POSTGRES_USER: ami
+          POSTGRES_PASSWORD: ami
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ami -d ami_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AMI_DATABASE_URL: postgresql+psycopg://ami:ami@localhost:5432/ami_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
