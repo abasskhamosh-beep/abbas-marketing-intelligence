@@ -2,11 +2,13 @@
 
 AI-powered SEO and Marketing Intelligence Platform.
 
-## وضعیت پروژه
+## وضعیت واقعی پروژه
 
-نسخه MVP در شاخه `feature/mvp-foundation` در حال توسعه است. زیرساخت API، ثبت پروژه‌ها و کاتالوگ قابل جست‌وجوی ۵۳ مهارت بازاریابی به آن اضافه شده‌اند.
+نسخه MVP در شاخه `feature/mvp-foundation` توسعه داده شده است. این نسخه شامل API پایه FastAPI، ثبت و فهرست پروژه‌ها با SQLite و کاتالوگ فقط‌خواندنی ۵۳ مهارت بازاریابی است.
 
-## فناوری‌های مرحله اول
+> این مخزن هنوز محصول تجاری چندمستاجری یا آماده تولید نیست. احراز هویت، جداسازی tenantها، crawler، داده زنده کلمات کلیدی/رقبا، AI Gateway، داشبورد، اپلیکیشن‌ها، افزونه WordPress، billing و deployment تولیدی هنوز پیاده‌سازی نشده‌اند.
+
+## فناوری فعلی MVP
 
 - Python 3.11+
 - FastAPI
@@ -27,9 +29,8 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-مستندات تعاملی API: `http://127.0.0.1:8000/docs`
-
-سلامت سرویس: `http://127.0.0.1:8000/health`
+API docs: `http://127.0.0.1:8000/docs`  
+Health: `http://127.0.0.1:8000/health`
 
 ## اجرای تست‌ها
 
@@ -37,34 +38,41 @@ uvicorn app.main:app --reload
 pytest
 ```
 
-## API
+## API فعلی
 
 | Method | Path | کاربرد |
 |---|---|---|
 | GET | `/health` | بررسی سلامت سرویس |
 | POST | `/api/projects` | ثبت پروژه |
 | GET | `/api/projects` | فهرست پروژه‌ها |
-| GET | `/api/skills` | فهرست ۵۳ مهارت |
-| GET | `/api/skills?category=seo` | فیلتر بر اساس دسته |
-| GET | `/api/skills?q=analytics` | جست‌وجوی مهارت |
-| GET | `/api/skills/categories` | دسته‌ها و تعداد مهارت‌ها |
-| GET | `/api/skills/{slug}` | جزئیات یک مهارت |
+| GET | `/api/skills` | فهرست متادیتای ۵۳ مهارت |
+| GET | `/api/skills?category=seo` | فیلتر دسته |
+| GET | `/api/skills?q=analytics` | جست‌وجو |
+| GET | `/api/skills/categories` | دسته‌ها |
+| GET | `/api/skills/{slug}` | جزئیات مهارت |
+
+**هشدار:** مسیرهای پروژه در MVP فعلی احراز هویت و tenant isolation ندارند؛ پیش از استفاده عمومی SaaS باید ایمن‌سازی شوند.
 
 ## مستندات پروژه
 
-- [محدوده محصول MVP](docs/01-product-scope.md)
+- [ممیزی وضعیت فعلی](docs/PROJECT_AUDIT.md)
+- [نیازمندی‌های محصول](docs/PRODUCT_REQUIREMENTS.md)
+- [معماری سیستم](docs/SYSTEM_ARCHITECTURE.md)
+- [طراحی پایگاه داده](docs/DATABASE_DESIGN.md)
+- [مشخصات API](docs/API_SPECIFICATION.md)
+- [برنامه امنیت](docs/SECURITY_PLAN.md)
+- [نقشه راه پیاده‌سازی](docs/IMPLEMENTATION_ROADMAP.md)
+- [راهبرد تست](docs/TEST_STRATEGY.md)
+- [راهنمای استقرار](docs/DEPLOYMENT_GUIDE.md)
+- [محدوده اولیه MVP](docs/01-product-scope.md)
 - [یکپارچه‌سازی Marketingskills](docs/02-marketingskills-integration.md)
 
 ## منبع مهارت‌ها و مجوز
 
-کاتالوگ متادیتای ۵۳ مهارت از پروژه [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در مسیر `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. در این مرحله فقط شناسه‌ها، دسته‌بندی‌ها و مسیر منبع مهارت‌ها وارد شده‌اند؛ متن کامل دستورالعمل‌ها اجرا یا در موتور محصول بارگذاری نمی‌شود.
+کاتالوگ متادیتای ۵۳ مهارت از [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. در وضعیت فعلی فقط شناسه‌ها، دسته‌بندی‌ها و مسیرهای منبع وارد runtime شده‌اند؛ متن کامل دستورالعمل‌ها اجرا نمی‌شود.
 
-## نقشه راه
+## مسیر توسعه
 
-1. اعتبارسنجی اسناد معماری و نیازمندی‌های محصول
-2. تعریف قرارداد ورودی/خروجی برای گردش‌کارهای تحلیل
-3. پیاده‌سازی نخستین گردش‌کار SEO Audit به‌صورت read-only
-4. افزودن رابط کاربری پروژه‌ها و مهارت‌ها
-5. اتصال کنترل‌شده به منابع داده و سرویس‌های تحلیلی
+ترتیب پیشنهادی: پایه SaaS و tenant isolation، registry گردش‌کارها، crawler امن، رابط وب، اتصال منابع داده، محتوای AI اختیاری، approval و automation، billing و گزارش‌ها، WordPress Bridge، Android و Windows، سپس آماده‌سازی تولید.
 
-> خزیدن خودکار وب‌سایت، اتصال Google Search Console/Analytics، تحلیل رقبا با داده زنده و اجرای خودکار کمپین‌ها هنوز پیاده‌سازی نشده‌اند.
+برای جزئیات و release gateها به [نقشه راه](docs/IMPLEMENTATION_ROADMAP.md) مراجعه کنید.
