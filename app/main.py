@@ -1,25 +1,31 @@
 """HTTP API for the Abbas Marketing Intelligence MVP foundation."""
 from __future__ import annotations
 
-import os
 import re
 import sqlite3
-from contextlib import closing
-from pathlib import Path
+from contextlib import asynccontextmanager, closing
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from app.core.config import get_settings
 from app.skills_catalog import get_skill, list_skills, load_catalog
 
-APP_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv("AMI_DB_PATH", APP_DIR.parent / "data" / "ami.sqlite3"))
+DB_PATH = get_settings().db_path
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_database()
+    yield
+
 
 app = FastAPI(
     title="Abbas Marketing Intelligence API",
     description="MVP foundation for SEO and marketing intelligence workflows.",
     version="0.2.0",
+    lifespan=lifespan,
 )
 
 
@@ -43,11 +49,6 @@ def initialize_database() -> None:
             """
         )
         connection.commit()
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    initialize_database()
 
 
 class ProjectCreate(BaseModel):
