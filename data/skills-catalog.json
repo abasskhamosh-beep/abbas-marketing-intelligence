@@ -1,0 +1,451 @@
+{
+  "source": {
+    "name": "Marketing Skills for AI Agents",
+    "repository": "https://github.com/coreyhaines31/marketingskills",
+    "license": "MIT",
+    "license_notice": "Copyright (c) 2025 Corey Haines",
+    "imported_at": "2026-12-16",
+    "skills_count": 53
+  },
+  "categories": [
+    {
+      "id": "seo",
+      "name": "SEO و جست‌وجو",
+      "skills": [
+        "ai-seo",
+        "aso",
+        "directory-submissions",
+        "link-building",
+        "programmatic-seo",
+        "schema",
+        "seo-audit",
+        "site-architecture"
+      ]
+    },
+    {
+      "id": "analytics",
+      "name": "تحلیل و اندازه‌گیری",
+      "skills": [
+        "analytics",
+        "attribution",
+        "conversion-tracking"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "تحقیق بازار و رقبا",
+      "skills": [
+        "competitor-profiling",
+        "competitors",
+        "customer-research",
+        "reverse-engineer-marketing"
+      ]
+    },
+    {
+      "id": "conversion",
+      "name": "بهینه‌سازی تبدیل",
+      "skills": [
+        "ab-testing",
+        "cro",
+        "onboarding",
+        "paywalls",
+        "popups",
+        "signup"
+      ]
+    },
+    {
+      "id": "paid-media",
+      "name": "تبلیغات پولی",
+      "skills": [
+        "ad-creative",
+        "ads"
+      ]
+    },
+    {
+      "id": "content",
+      "name": "محتوا و ارتباطات",
+      "skills": [
+        "cold-email",
+        "copy-editing",
+        "copywriting",
+        "emails",
+        "image",
+        "public-relations",
+        "sms",
+        "social",
+        "video",
+        "content-strategy"
+      ]
+    },
+    {
+      "id": "strategy",
+      "name": "استراتژی و محصول",
+      "skills": [
+        "launch",
+        "marketing-council",
+        "marketing-ideas",
+        "marketing-plan",
+        "marketing-psychology",
+        "offers",
+        "pricing",
+        "product-marketing"
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "فروش و عملیات درآمد",
+      "skills": [
+        "prospecting",
+        "revops",
+        "sales-enablement"
+      ]
+    },
+    {
+      "id": "retention",
+      "name": "حفظ و رشد مشتری",
+      "skills": [
+        "churn-prevention",
+        "community-marketing",
+        "referrals",
+        "marketing-loops"
+      ]
+    },
+    {
+      "id": "partnerships",
+      "name": "همکاری و رویداد",
+      "skills": [
+        "co-marketing",
+        "events",
+        "influencer-marketing"
+      ]
+    },
+    {
+      "id": "growth",
+      "name": "رشد و جذب",
+      "skills": [
+        "free-tools",
+        "lead-magnets"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "slug": "ab-testing",
+      "name": "Ab Testing",
+      "category": "conversion",
+      "source_path": "skills/ab-testing/SKILL.md"
+    },
+    {
+      "slug": "ad-creative",
+      "name": "Ad Creative",
+      "category": "paid-media",
+      "source_path": "skills/ad-creative/SKILL.md"
+    },
+    {
+      "slug": "ads",
+      "name": "Ads",
+      "category": "paid-media",
+      "source_path": "skills/ads/SKILL.md"
+    },
+    {
+      "slug": "ai-seo",
+      "name": "Ai Seo",
+      "category": "seo",
+      "source_path": "skills/ai-seo/SKILL.md"
+    },
+    {
+      "slug": "analytics",
+      "name": "Analytics",
+      "category": "analytics",
+      "source_path": "skills/analytics/SKILL.md"
+    },
+    {
+      "slug": "aso",
+      "name": "Aso",
+      "category": "seo",
+      "source_path": "skills/aso/SKILL.md"
+    },
+    {
+      "slug": "attribution",
+      "name": "Attribution",
+      "category": "analytics",
+      "source_path": "skills/attribution/SKILL.md"
+    },
+    {
+      "slug": "churn-prevention",
+      "name": "Churn Prevention",
+      "category": "retention",
+      "source_path": "skills/churn-prevention/SKILL.md"
+    },
+    {
+      "slug": "co-marketing",
+      "name": "Co Marketing",
+      "category": "partnerships",
+      "source_path": "skills/co-marketing/SKILL.md"
+    },
+    {
+      "slug": "cold-email",
+      "name": "Cold Email",
+      "category": "content",
+      "source_path": "skills/cold-email/SKILL.md"
+    },
+    {
+      "slug": "community-marketing",
+      "name": "Community Marketing",
+      "category": "retention",
+      "source_path": "skills/community-marketing/SKILL.md"
+    },
+    {
+      "slug": "competitor-profiling",
+      "name": "Competitor Profiling",
+      "category": "research",
+      "source_path": "skills/competitor-profiling/SKILL.md"
+    },
+    {
+      "slug": "competitors",
+      "name": "Competitors",
+      "category": "research",
+      "source_path": "skills/competitors/SKILL.md"
+    },
+    {
+      "slug": "content-strategy",
+      "name": "Content Strategy",
+      "category": "content",
+      "source_path": "skills/content-strategy/SKILL.md"
+    },
+    {
+      "slug": "conversion-tracking",
+      "name": "Conversion Tracking",
+      "category": "analytics",
+      "source_path": "skills/conversion-tracking/SKILL.md"
+    },
+    {
+      "slug": "copy-editing",
+      "name": "Copy Editing",
+      "category": "content",
+      "source_path": "skills/copy-editing/SKILL.md"
+    },
+    {
+      "slug": "copywriting",
+      "name": "Copywriting",
+      "category": "content",
+      "source_path": "skills/copywriting/SKILL.md"
+    },
+    {
+      "slug": "cro",
+      "name": "Cro",
+      "category": "conversion",
+      "source_path": "skills/cro/SKILL.md"
+    },
+    {
+      "slug": "customer-research",
+      "name": "Customer Research",
+      "category": "research",
+      "source_path": "skills/customer-research/SKILL.md"
+    },
+    {
+      "slug": "directory-submissions",
+      "name": "Directory Submissions",
+      "category": "seo",
+      "source_path": "skills/directory-submissions/SKILL.md"
+    },
+    {
+      "slug": "emails",
+      "name": "Emails",
+      "category": "content",
+      "source_path": "skills/emails/SKILL.md"
+    },
+    {
+      "slug": "events",
+      "name": "Events",
+      "category": "partnerships",
+      "source_path": "skills/events/SKILL.md"
+    },
+    {
+      "slug": "free-tools",
+      "name": "Free Tools",
+      "category": "growth",
+      "source_path": "skills/free-tools/SKILL.md"
+    },
+    {
+      "slug": "image",
+      "name": "Image",
+      "category": "content",
+      "source_path": "skills/image/SKILL.md"
+    },
+    {
+      "slug": "influencer-marketing",
+      "name": "Influencer Marketing",
+      "category": "partnerships",
+      "source_path": "skills/influencer-marketing/SKILL.md"
+    },
+    {
+      "slug": "launch",
+      "name": "Launch",
+      "category": "strategy",
+      "source_path": "skills/launch/SKILL.md"
+    },
+    {
+      "slug": "lead-magnets",
+      "name": "Lead Magnets",
+      "category": "growth",
+      "source_path": "skills/lead-magnets/SKILL.md"
+    },
+    {
+      "slug": "link-building",
+      "name": "Link Building",
+      "category": "seo",
+      "source_path": "skills/link-building/SKILL.md"
+    },
+    {
+      "slug": "marketing-council",
+      "name": "Marketing Council",
+      "category": "strategy",
+      "source_path": "skills/marketing-council/SKILL.md"
+    },
+    {
+      "slug": "marketing-ideas",
+      "name": "Marketing Ideas",
+      "category": "strategy",
+      "source_path": "skills/marketing-ideas/SKILL.md"
+    },
+    {
+      "slug": "marketing-loops",
+      "name": "Marketing Loops",
+      "category": "retention",
+      "source_path": "skills/marketing-loops/SKILL.md"
+    },
+    {
+      "slug": "marketing-plan",
+      "name": "Marketing Plan",
+      "category": "strategy",
+      "source_path": "skills/marketing-plan/SKILL.md"
+    },
+    {
+      "slug": "marketing-psychology",
+      "name": "Marketing Psychology",
+      "category": "strategy",
+      "source_path": "skills/marketing-psychology/SKILL.md"
+    },
+    {
+      "slug": "offers",
+      "name": "Offers",
+      "category": "strategy",
+      "source_path": "skills/offers/SKILL.md"
+    },
+    {
+      "slug": "onboarding",
+      "name": "Onboarding",
+      "category": "conversion",
+      "source_path": "skills/onboarding/SKILL.md"
+    },
+    {
+      "slug": "paywalls",
+      "name": "Paywalls",
+      "category": "conversion",
+      "source_path": "skills/paywalls/SKILL.md"
+    },
+    {
+      "slug": "popups",
+      "name": "Popups",
+      "category": "conversion",
+      "source_path": "skills/popups/SKILL.md"
+    },
+    {
+      "slug": "pricing",
+      "name": "Pricing",
+      "category": "strategy",
+      "source_path": "skills/pricing/SKILL.md"
+    },
+    {
+      "slug": "product-marketing",
+      "name": "Product Marketing",
+      "category": "strategy",
+      "source_path": "skills/product-marketing/SKILL.md"
+    },
+    {
+      "slug": "programmatic-seo",
+      "name": "Programmatic Seo",
+      "category": "seo",
+      "source_path": "skills/programmatic-seo/SKILL.md"
+    },
+    {
+      "slug": "prospecting",
+      "name": "Prospecting",
+      "category": "sales",
+      "source_path": "skills/prospecting/SKILL.md"
+    },
+    {
+      "slug": "public-relations",
+      "name": "Public Relations",
+      "category": "content",
+      "source_path": "skills/public-relations/SKILL.md"
+    },
+    {
+      "slug": "referrals",
+      "name": "Referrals",
+      "category": "retention",
+      "source_path": "skills/referrals/SKILL.md"
+    },
+    {
+      "slug": "reverse-engineer-marketing",
+      "name": "Reverse Engineer Marketing",
+      "category": "research",
+      "source_path": "skills/reverse-engineer-marketing/SKILL.md"
+    },
+    {
+      "slug": "revops",
+      "name": "Revops",
+      "category": "sales",
+      "source_path": "skills/revops/SKILL.md"
+    },
+    {
+      "slug": "sales-enablement",
+      "name": "Sales Enablement",
+      "category": "sales",
+      "source_path": "skills/sales-enablement/SKILL.md"
+    },
+    {
+      "slug": "schema",
+      "name": "Schema",
+      "category": "seo",
+      "source_path": "skills/schema/SKILL.md"
+    },
+    {
+      "slug": "seo-audit",
+      "name": "Seo Audit",
+      "category": "seo",
+      "source_path": "skills/seo-audit/SKILL.md"
+    },
+    {
+      "slug": "signup",
+      "name": "Signup",
+      "category": "conversion",
+      "source_path": "skills/signup/SKILL.md"
+    },
+    {
+      "slug": "site-architecture",
+      "name": "Site Architecture",
+      "category": "seo",
+      "source_path": "skills/site-architecture/SKILL.md"
+    },
+    {
+      "slug": "sms",
+      "name": "Sms",
+      "category": "content",
+      "source_path": "skills/sms/SKILL.md"
+    },
+    {
+      "slug": "social",
+      "name": "Social",
+      "category": "content",
+      "source_path": "skills/social/SKILL.md"
+    },
+    {
+      "slug": "video",
+      "name": "Video",
+      "category": "content",
+      "source_path": "skills/video/SKILL.md"
+    }
+  ]
+}
