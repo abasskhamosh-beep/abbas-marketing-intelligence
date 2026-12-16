@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     environment: Literal["local", "test", "staging", "production"] = "local"
     db_path: Path = Path(__file__).resolve().parents[2] / "data" / "ami.sqlite3"
+    database_url: str = "postgresql+psycopg://ami:ami@localhost:5432/ami"
     app_secret_key: SecretStr | None = None
 
     @model_validator(mode="after")
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "production requires app_secret_key with at least 32 characters"
                 )
+            if "database_url" not in self.model_fields_set or not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+                raise ValueError("production requires an explicit PostgreSQL database_url")
         return self
 
 
