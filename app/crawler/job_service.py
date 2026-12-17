@@ -205,6 +205,34 @@ def claim_crawl_job(
     return _refresh_job(db, job_id)
 
 
+def claim_next_crawl_job(
+    db: Session,
+    worker_id: str,
+    lease_seconds: int = 60,
+    now: datetime | None = None,
+) -> CrawlJob | None:
+    """Claim the oldest pending job with PostgreSQL row-lock skipping."""
+    if db.get_bind().dialect.name != "postgresql":
+        raise RuntimeError("Claim-next queue polling requires PostgreSQL row-lock semantics.")
+    owner = _validate_worker(worker_id, lease_seconds)
+    instant = _lifecycle_now(now)
+    candidate_id = db.scalar(
+        select(CrawlJob.id)
+        .where(
+            CrawlJob.status == "pending",
+            CrawlJob.attempt_count < CrawlJob.max_attempts,
+        )
+        .order_by(CrawlJob.created_at.asc(), CrawlJob.id.asc())
+        .with_for_update(skip_locked=True)
+        .limit(1)
+    )
+    if candidate_id is None:
+        return None
+    # The selected row lock remains held by this transaction through the
+    # conditional state update. Commit before doing any external work.
+    return claim_crawl_job(db, candidate_id, owner, lease_seconds, instant)
+
+
 def renew_crawl_job_lease(
     db: Session,
     job_id: UUID,
