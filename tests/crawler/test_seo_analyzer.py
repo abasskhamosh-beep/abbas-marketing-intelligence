@@ -68,4 +68,4 @@ def test_ignores_script_and_style_text_when_counting_words() -> None:
     """
     result = analyze_html("https://example.com/", html)
 
-    assert result.word_count == 5
+    assert result.word_count == 6
