@@ -79,7 +79,7 @@ def test_only_pending_job_can_be_claimed_and_attempt_is_counted(lifecycle_env):
         assert job is not None
         assert job.status == "running"
         assert job.lease_owner == "worker-a"
-        assert job.lease_expires_at == now + timedelta(seconds=30)
+        assert job.lease_expires_at.replace(tzinfo=UTC) == now + timedelta(seconds=30)
         assert job.attempt_count == 1
         assert claim_crawl_job(db, job_id, "worker-b", now=now) is None
 
