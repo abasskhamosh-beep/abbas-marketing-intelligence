@@ -2,6 +2,7 @@
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -104,11 +105,12 @@ def test_enqueue_rejects_cross_origin_and_cross_tenant_project(job_env):
             enqueue_crawl_job(
                 db, membership, user, ids["project_id"], "https://attacker.example/"
             )
-        with pytest.raises(ValueError, match="Project not found"):
+        with pytest.raises(HTTPException) as error:
             enqueue_crawl_job(
                 db, membership, user, ids["other_project_id"],
                 "https://private.example/",
             )
+        assert error.value.status_code == 404
 
 
 def test_enqueue_rejects_requester_not_in_membership(job_env):
