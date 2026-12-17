@@ -15,7 +15,7 @@ from urllib.parse import urljoin
 
 import aiohttp
 
-from app.crawler.url_policy import ValidatedTarget, validate_target
+from app.crawler.url_policy import Resolver, ValidatedTarget, validate_target
 
 
 class CrawlerFetchError(RuntimeError):
@@ -91,7 +91,7 @@ async def fetch_url(
     max_redirects: int = 5,
     total_timeout: float = 10.0,
     connect_timeout: float = 3.0,
-    resolver=None,
+    resolver: Resolver | None = None,
 ) -> FetchResult:
     """Fetch one HTML response with DNS pinning, redirect revalidation and byte caps.
 
@@ -99,10 +99,14 @@ async def fetch_url(
     decompression bombs. Every redirect gets a fresh validation, resolver and
     connector; automatic redirects and environment proxy inheritance are off.
     """
-    if max_bytes < 1 or max_redirects < 0:
-        raise ValueError("Fetch limits must be positive.")
-    if total_timeout <= 0 or connect_timeout <= 0:
-        raise ValueError("Timeouts must be positive.")
+    if max_bytes < 1 or max_bytes > 2 * 1024 * 1024:
+        raise ValueError("max_bytes must be between 1 byte and 2 MiB.")
+    if max_redirects < 0 or max_redirects > 5:
+        raise ValueError("max_redirects must be between 0 and 5.")
+    if total_timeout <= 0 or total_timeout > 10.0:
+        raise ValueError("total_timeout must be between 0 and 10 seconds.")
+    if connect_timeout <= 0 or connect_timeout > 3.0:
+        raise ValueError("connect_timeout must be between 0 and 3 seconds.")
 
     current_url = url
     requested_url = url
@@ -116,7 +120,11 @@ async def fetch_url(
     )
 
     for hop in range(max_redirects + 1):
-        target = validate_target(current_url, resolver=resolver or _default_resolver)
+        target = (
+            validate_target(current_url)
+            if resolver is None
+            else validate_target(current_url, resolver=resolver)
+        )
         if target.url in seen:
             raise CrawlerFetchError("Redirect loop detected.")
         seen.add(target.url)
@@ -130,7 +138,8 @@ async def fetch_url(
                 auto_decompress=False,
                 cookie_jar=aiohttp.DummyCookieJar(),
                 headers={
-                    "User-Agent": "AbbasMarketingIntelligenceCrawler/0.1 (+https://abbas-wordpress.ir)"
+                    "User-Agent": "AbbasMarketingIntelligenceCrawler/0.1 (+https://abbas-wordpress.ir)",
+                    "Accept-Encoding": "identity",
                 },
             ) as session:
                 request_options: dict[str, Any] = {"allow_redirects": False}
@@ -187,22 +196,3 @@ async def fetch_url(
 
     raise CrawlerFetchError("Redirect limit exceeded.")
 
-
-def _default_resolver(hostname: str, port: int) -> tuple[str, ...]:
-    """Resolve through the same policy module resolver used for validation."""
-    import socket as socket_module
-
-    try:
-        records = socket_module.getaddrinfo(
-            hostname,
-            port,
-            family=socket_module.AF_UNSPEC,
-            type=socket_module.SOCK_STREAM,
-        )
-    except OSError as exc:
-        from app.crawler.url_policy import URLPolicyError
-
-        raise URLPolicyError("Target hostname could not be resolved.") from exc
-    return tuple(
-        dict.fromkeys(record[4][0].split("%", 1)[0] for record in records)
-    )
