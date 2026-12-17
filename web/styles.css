@@ -30,7 +30,7 @@ html[dir="ltr"] .sidebar{border-left:0;border-right:1px solid var(--line)}html[d
 .row-action:hover{background:#203c60}
 .row-action.danger{border-color:#65404a;color:#ffb1bb;background:#35232d}
 .row-action:disabled{opacity:.5;cursor:wait}
-.project-dialog{width:min(92vw,480px);max-width:480px;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 28px 90px #0009}
+.project-dialog{width:min(92vw,480px);max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 28px 90px #0009}
 .project-dialog::backdrop{background:#050b15b8;backdrop-filter:blur(3px);overflow:hidden;overscroll-behavior:contain}
 .project-dialog:modal{overscroll-behavior:contain}
 .project-dialog form{padding:24px}
