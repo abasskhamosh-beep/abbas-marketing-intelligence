@@ -1,4 +1,6 @@
 """Tenant-safe crawl job enqueue and read lifecycle tests."""
+from datetime import UTC, datetime
+
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -151,15 +153,13 @@ def test_cancel_does_not_overwrite_a_job_claimed_by_another_session(job_env):
         job_id = job.id
 
     with Session(engine) as cancel_session, Session(engine) as worker_session:
-        membership = cancel_session.get(Membership, ids["membership_id"])
         with worker_session.begin():
             claimed = claim_crawl_job(
-                worker_session, job_id, "worker-race", now=__import__("datetime").datetime.now(
-                    __import__("datetime").UTC
-                )
+                worker_session, job_id, "worker-race", now=datetime.now(UTC)
             )
             assert claimed is not None
         with cancel_session.begin():
+            membership = cancel_session.get(Membership, ids["membership_id"])
             assert cancel_pending_crawl_job(
                 cancel_session, membership, ids["project_id"], job_id
             ) is False
@@ -168,3 +168,20 @@ def test_cancel_does_not_overwrite_a_job_claimed_by_another_session(job_env):
         job = verify.get(CrawlJob, job_id)
         assert job.status == "running"
         assert job.lease_owner == "worker-race"
+
+ 
+
+def test_enqueue_rejects_non_string_url_and_boolean_attempt_limit(job_env):
+    engine, ids = job_env
+    with Session(engine) as db, db.begin():
+        membership = db.get(Membership, ids["membership_id"])
+        user = db.get(User, ids["user_id"])
+        with pytest.raises(ValueError, match="valid HTTP"):
+            enqueue_crawl_job(
+                db, membership, user, ids["project_id"], None
+            )
+        with pytest.raises(ValueError, match="max_attempts"):
+            enqueue_crawl_job(
+                db, membership, user, ids["project_id"], "https://example.com/",
+                max_attempts=True,
+            )
