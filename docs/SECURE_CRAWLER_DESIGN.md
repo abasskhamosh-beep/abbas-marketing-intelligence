@@ -1,6 +1,6 @@
 # Phase 3 — Secure SEO Crawler Design
 
-**Status:** Security primitives in progress; no crawl endpoint or network fetcher is enabled.
+**Status:** URL policy and a bounded, IP-pinned HTTP transport primitive are implemented; no crawl endpoint or isolated worker is enabled.
 
 ## Security boundary
 
@@ -27,12 +27,12 @@ The crawler is an outbound network client exposed indirectly to tenant-supplied 
 - Revalidate each discovered link before enqueueing it. Never fetch arbitrary href, canonical, sitemap, or robots targets without policy checks.
 - Never expose raw internal resolver errors, credentials, or response bodies in logs.
 
-The current app/crawler/url_policy.py module implements URL shape validation, DNS resolution, public-IP screening, and returns the validated address set. It is only a policy primitive: the production transport that pins connections to these addresses is not implemented, so this code must not be treated as a complete SSRF-safe fetcher.
+The app/crawler/url_policy.py module validates URL shape, resolves DNS, screens all public-IP answers, and returns the approved address set. app/crawler/transport.py adds a custom aiohttp resolver that pins each hostname to those approved addresses, disables automatic redirects and environment proxy inheritance, revalidates each redirect with a fresh connector, rejects compressed/non-HTML responses, and enforces byte and timeout ceilings. This is still only a transport primitive: no isolated worker, independent egress firewall, crawl queue, persistence, robots policy, authorization, or public crawl API exists. Do not treat it as a production-ready crawler or expose it directly to untrusted users.
 
 ## Crawl controls
 
 - Defaults (to be tuned with load tests): max depth 3, max pages 500 per site, max response 2 MiB, max HTML document 1 MiB, connect timeout 3 s, total timeout 10 s, max redirects 5, per-host concurrency 2, global concurrency bounded by worker capacity.
-- Enforce compressed and decompressed byte limits to prevent decompression bombs.
+- Compressed responses are currently rejected; the transport streams identity-encoded bodies with a strict byte cap.
 - Bound header count/size, URL length, DOM parsing time, extracted links, sitemap entries, and robots.txt size.
 - Respect robots.txt and a configurable crawl delay. Cache robots policy with a bounded TTL; robots.txt is a politeness protocol, not an authorization or security boundary.
 - Restrict content types to supported HTML/XML; do not execute JavaScript, download binaries, follow forms, submit requests, or load third-party subresources.
@@ -69,4 +69,4 @@ Before enabling any public crawling, add adversarial tests for:
 - tenant A attempting to read/cancel tenant B jobs;
 - worker egress denial to private ranges and cloud metadata.
 
-Release gate: no public crawl endpoint until the transport pins validated IPs, egress is restricted independently, all security tests pass, and an independent security review is complete.
+Release gate: no public crawl endpoint until worker isolation and independent egress controls are deployed, transport and adversarial integration tests pass, persistence/authorization/quotas are implemented, and an independent security review is complete.
