@@ -79,3 +79,56 @@ def test_redirect_target_must_be_validated_independently() -> None:
     # invoke it again for every Location header rather than trusting the first host.
     with pytest.raises(URLPolicyError):
         validate_target("http://169.254.169.254/latest/meta-data/")
+
+
+
+"""Tests for the crawler's IP-pinned transport primitive."""
+import asyncio
+import socket
+
+from app.crawler.transport import _PinnedResolver
+from app.crawler.url_policy import ValidatedTarget
+
+
+def test_pinned_resolver_returns_only_approved_addresses() -> None:
+    target = ValidatedTarget(
+        url="https://example.com/",
+        hostname="example.com",
+        port=443,
+        addresses=("93.184.216.34", "2606:2800:220:1:248:1893:25c8:1946"),
+    )
+    resolver = _PinnedResolver(target)
+
+    results = asyncio.run(resolver.resolve("example.com", 443, socket.AF_UNSPEC))
+
+    assert {item["host"] for item in results} == set(target.addresses)
+    assert all(item["port"] == 443 for item in results)
+
+
+def test_pinned_resolver_filters_requested_address_family() -> None:
+    target = ValidatedTarget(
+        url="https://example.com/",
+        hostname="example.com",
+        port=443,
+        addresses=("93.184.216.34", "2606:2800:220:1:248:1893:25c8:1946"),
+    )
+    resolver = _PinnedResolver(target)
+
+    results = asyncio.run(resolver.resolve("example.com", 443, socket.AF_INET))
+
+    assert [item["host"] for item in results] == ["93.184.216.34"]
+
+
+def test_pinned_resolver_rejects_unexpected_host_or_port() -> None:
+    target = ValidatedTarget(
+        url="https://example.com/",
+        hostname="example.com",
+        port=443,
+        addresses=("93.184.216.34",),
+    )
+    resolver = _PinnedResolver(target)
+
+    with pytest.raises(OSError, match="unexpected destination"):
+        asyncio.run(resolver.resolve("attacker.example", 443, socket.AF_UNSPEC))
+    with pytest.raises(OSError, match="unexpected destination"):
+        asyncio.run(resolver.resolve("example.com", 80, socket.AF_UNSPEC))
