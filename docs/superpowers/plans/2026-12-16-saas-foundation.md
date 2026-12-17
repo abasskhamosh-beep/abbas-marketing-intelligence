@@ -41,7 +41,7 @@
 - [x] Implement validated settings and replace deprecated on_event startup with lifespan.
 - [x] Run pytest -q; existing and new tests must pass.
 - Verification: GitHub Actions run #69 on the execution branch completed successfully: 14 passed, 1 Starlette/httpx deprecation warning.
-- [ ] Commit: refactor: use validated settings and FastAPI lifespan.
+- [x] Commit: refactor: use validated settings and FastAPI lifespan.
 
 ### Task 2: PostgreSQL persistence and migrations
 
@@ -49,12 +49,13 @@
 
 **Interfaces:** SQLAlchemy engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
 
-- [ ] Write database session and metadata tests.
-- [ ] Add PostgreSQL service to CI and verify tests fail before implementation.
-- [ ] Add SQLAlchemy 2.x, PostgreSQL driver and Alembic dependencies.
-- [ ] Implement database session/configuration and initial migration.
-- [ ] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
-- [ ] Commit: feat: add PostgreSQL and Alembic foundation.
+- [x] Write database session and metadata tests.
+- [x] Add PostgreSQL service to CI and verify tests fail before implementation.
+- [x] Add SQLAlchemy 2.x, PostgreSQL driver and Alembic dependencies.
+- [x] Implement database session/configuration and initial migration.
+- [x] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
+- [x] Commit: feat: add PostgreSQL and Alembic foundation.
+- Verification: GitHub Actions runs #78 and #79 on commit `db4abff` completed successfully; 19 tests passed, including Alembic upgrade/downgrade against the PostgreSQL 16 CI service.
 
 Do not automatically delete or import any local SQLite file. A separate import command requires an agreed owner-to-tenant mapping.
 
