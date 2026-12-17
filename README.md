@@ -132,6 +132,7 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 - [راهبرد تست](docs/TEST_STRATEGY.md)
 - [راهنمای استقرار](docs/DEPLOYMENT_GUIDE.md)
 - [طراحی crawler امن](docs/SECURE_CRAWLER_DESIGN.md)
+- [برنامه اجرای امن crawler و معیارهای انتشار](docs/CRAWL_EXECUTION_PLAN.md)
 - [ممیزی پروژه](docs/PROJECT_AUDIT.md)
 
 ## منبع مهارت‌ها و مجوز
