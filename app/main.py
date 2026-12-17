@@ -72,7 +72,7 @@ class ProjectCreate(BaseModel):
         parsed = urlparse(value)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             raise ValueError("Enter a complete website URL starting with http:// or https://.")
-        if re.search(r"\\s", value):
+        if re.search(r"\s", value):
             raise ValueError("Website URL cannot contain whitespace.")
         return value.rstrip("/")
 
