@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.crawler.seo_analyzer import SEOAuditResult
-from app.db.models import Membership, Project, SEOAuditRun, User
+from app.db.models import Membership, SEOAuditRun, User
 from app.projects.service import get_project
 
 
