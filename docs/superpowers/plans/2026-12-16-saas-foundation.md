@@ -88,7 +88,7 @@ Do not automatically delete or import any local SQLite file. A separate import c
 - [x] Verify OpenAPI exposes versioned project routes and does not publish legacy aliases.
 - [x] Run the complete pytest suite and migration checks on the exact branch head.
 - [x] Commit: feat: scope project API to authenticated tenants.
-- Verification: GitHub Actions runs #98 (push) and #99 (pull_request), on exact head `df036ba39719cfb4632d160714cf97573c973c2d`, both succeeded. The full PostgreSQL-backed suite reported 43 passed before the final OpenAPI contract regression test was added; the next CI run must verify the updated count.
+- Verification: GitHub Actions runs #100 (push) and #101 (pull_request), on exact head `db18346bf640baeea60a99058227237d563b8087`, both succeeded. PostgreSQL 16-backed pytest suite: **44 passed, 0 failed**, with 1 Starlette/httpx deprecation warning.
 - Migration policy: refuse non-empty legacy project tables until an explicit tenant and user mapping is provided; never auto-assign or discard legacy rows. Downgrade refuses to change the schema while tenant-scoped project rows exist.
 
 ### Task 5: CI quality gates and documentation

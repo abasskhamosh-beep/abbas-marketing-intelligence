@@ -4,7 +4,7 @@
 
 ## Verified CI baseline
 
-The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs the full pytest suite against the database service. On commit `df036ba39719cfb4632d160714cf97573c973c2d`, both push and pull-request runs completed successfully with **43 passed, 0 failed**. A final OpenAPI contract regression test was added after that run; the next CI execution must verify the updated exact-head result.
+The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs the full pytest suite against the database service. On commit `db18346bf640baeea60a99058227237d563b8087`, both push run #100 and pull-request run #101 completed successfully with **44 passed, 0 failed**. The run included the explicit OpenAPI contract regression test.
 
 Current automated coverage is organized as follows:
 
