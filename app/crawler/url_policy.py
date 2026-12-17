@@ -86,13 +86,17 @@ def validate_target(url: str, resolver: Resolver = _system_resolver) -> Validate
         raise URLPolicyError("Only HTTP and HTTPS targets are allowed.")
     if not parsed.netloc or hostname_raw is None:
         raise URLPolicyError("Target URL must include a hostname.")
+    if parsed.netloc.endswith(":"):
+        raise URLPolicyError("An empty port is not allowed.")
     if parsed.username is not None or parsed.password is not None:
         raise URLPolicyError("Credentials in target URLs are not allowed.")
     if parsed.fragment:
         raise URLPolicyError("URL fragments are not allowed.")
 
     hostname = _normalize_hostname(hostname_raw)
-    effective_port = port or (443 if scheme == "https" else 80)
+    if port == 0:
+        raise URLPolicyError("Port zero is not allowed.")
+    effective_port = port if port is not None else (443 if scheme == "https" else 80)
     if effective_port not in {80, 443}:
         raise URLPolicyError("Only ports 80 and 443 are allowed.")
     if (scheme, effective_port) not in {("http", 80), ("https", 443)}:
