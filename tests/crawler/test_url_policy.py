@@ -29,6 +29,8 @@ def test_accepts_public_https_target_and_normalizes_path() -> None:
         "http://127.0.0.1/",
         "http://[::1]/",
         "http://example.com:8080/",
+        "http://example.com:/",
+        "http://example.com:0/",
         "https://example.com:80/",
         "https://example.com/#fragment",
         "https://example.com\\@127.0.0.1/",
