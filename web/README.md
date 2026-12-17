@@ -1,24 +1,31 @@
-# Web dashboard preview
+# Web dashboard
 
-This directory contains the Phase 4 static UI shell for Abbas Marketing Intelligence.
+This directory contains the Persian-first, bilingual dashboard served by the FastAPI application.
 
 ## Run locally
 
-From the repository root, serve the folder with any static HTTP server, for example:
+From the repository root:
 
 ```bash
-python -m http.server 4173 --directory web
+pip install -e ".[dev]"
+uvicorn app.main:app --reload
 ```
 
-Then open `http://127.0.0.1:4173`.
+Open `http://127.0.0.1:8000`. The API and dashboard share one origin, so session cookies and CSRF protection work without a permissive CORS policy.
 
-## Included in this slice
+## Implemented in this slice
 
-- Responsive Persian RTL dashboard with an English LTR toggle.
-- Accessible navigation, skip link, status announcements, and mobile navigation drawer.
-- Project table search and demo navigation interactions.
-- No third-party JavaScript dependencies.
+- Sign-in through `POST /api/v1/auth/login` after retrieving a pre-authentication CSRF token.
+- Session restoration through `GET /api/v1/auth/me` using the HttpOnly session cookie.
+- Workspace listing through `GET /api/v1/tenants` and workspace selection with `X-Tenant-ID`.
+- Tenant-scoped project listing through `GET /api/v1/projects`.
+- Project names and URLs are rendered with DOM text nodes; API values are never inserted as HTML.
+- Persian RTL and English LTR labels, responsive navigation, and a sign-out action.
 
 ## Explicit limitations
 
-This is a front-end preview only. Metrics and project rows are sample data. Authentication, API requests, project creation, audit execution, and workflow execution are not connected. Workflow cards are marked planned. Do not use the sample metrics as business or SEO evidence.
+- Project creation is not connected in this slice.
+- SEO audit execution, findings, activity history, and reports are not implemented.
+- The non-project KPI cards are placeholders and do not represent measured results.
+- Workflow cards remain planned and non-executable.
+- Production hosting, HTTPS termination, and a production deployment are not configured.
