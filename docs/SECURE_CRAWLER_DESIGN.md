@@ -29,6 +29,10 @@ The crawler is an outbound network client exposed indirectly to tenant-supplied 
 
 The app/crawler/url_policy.py module validates URL shape, resolves DNS, screens all public-IP answers, and returns the approved address set. app/crawler/transport.py adds a custom aiohttp resolver that pins each hostname to those approved addresses, disables automatic redirects and environment proxy inheritance, revalidates each redirect with a fresh connector, rejects compressed/non-HTML responses, and enforces byte and timeout ceilings. This is still only a transport primitive: no isolated worker, independent egress firewall, crawl queue, persistence, robots policy, authorization, or public crawl API exists. Do not treat it as a production-ready crawler or expose it directly to untrusted users.
 
+## Deterministic SEO analysis (implemented foundation)
+
+The pure `app/crawler/seo_analyzer.py` module analyzes a caller-supplied HTML document up to 1 MiB and returns structured metadata plus findings with rule IDs, severity, evidence and remediation. The first rules cover missing/short/long title and meta description, missing/multiple H1, missing/invalid canonical, and an observed `noindex` directive. It does not fetch URLs, execute JavaScript, persist reports, or claim a full technical SEO audit. It must only receive bounded HTML obtained through the isolated crawler path described above.
+
 ## Crawl controls
 
 - Defaults (to be tuned with load tests): max depth 3, max pages 500 per site, max response 2 MiB, max HTML document 1 MiB, connect timeout 3 s, total timeout 10 s, max redirects 5, per-host concurrency 2, global concurrency bounded by worker capacity.
