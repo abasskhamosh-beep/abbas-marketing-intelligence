@@ -184,7 +184,7 @@ The feature branch now includes a queue-neutral lifecycle service in `app/crawle
 - Worker IDs are limited to 128 characters; leases are limited to 1–3600 seconds; failure codes to 64 safe identifier characters; and failure messages to 2000 characters with control characters removed.
 - Tests cover claim exclusivity, attempt counting, owner-only heartbeat/completion/failure, expired lease rejection and recovery, retry exhaustion, and invalid lease/worker input.
 
-These transitions are database primitives only. There is still no queue adapter, claim-next scheduler, heartbeat process, worker runtime, endpoint, network execution, independent egress isolation, robots policy, quotas, or production deployment. PostgreSQL concurrency behavior must receive dedicated integration testing before connecting a real queue or worker; the current CI suite is not a substitute for deployed network-isolation verification.
+These transitions are database primitives only. At this point there is a PostgreSQL claim-next primitive, but there is still no queue adapter abstraction, heartbeat process, worker runtime, endpoint, network execution, independent egress isolation, robots policy, quotas, or production deployment. PostgreSQL concurrency behavior must receive dedicated integration testing before connecting a worker; the current CI suite is not a substitute for deployed network-isolation verification.
 
 ## Implementation update — concurrency and stale-worker hardening
 
