@@ -186,6 +186,14 @@ def test_stale_attempt_cannot_complete_a_reclaimed_lease(lifecycle_env):
             now=now + timedelta(seconds=7),
         )
         assert second.attempt_count == 2
+        assert renew_crawl_job_lease(
+            db, job_id, "same-worker-id", attempt_count=1,
+            now=now + timedelta(seconds=8),
+        ) is False
+        assert renew_crawl_job_lease(
+            db, job_id, "same-worker-id", attempt_count=2,
+            now=now + timedelta(seconds=8),
+        ) is True
         assert complete_crawl_job(
             db, job_id, "same-worker-id", attempt_count=1,
             now=now + timedelta(seconds=8),
