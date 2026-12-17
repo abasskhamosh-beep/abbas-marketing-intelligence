@@ -45,3 +45,39 @@ def test_openapi_documents_versioned_projects_and_read_only_catalog(auth_env):
     assert set(paths["/api/skills"]) == {"get"}
     assert set(paths["/api/skills/categories"]) == {"get"}
     assert set(paths["/api/skills/{slug}"]) == {"get"}
+
+
+def test_workflow_registry_api_is_get_only(auth_env):
+    client, _ = auth_env
+    response = client.get("/openapi.json")
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    assert set(paths["/api/v1/workflows"]) == {"get"}
+    assert set(paths["/api/v1/workflows/{slug}"]) == {"get"}
+    assert not any("/runs" in path for path in paths)
+
+
+def test_workflow_registry_list_filters_and_detail(auth_env):
+    client, _ = auth_env
+
+    response = client.get("/api/v1/workflows")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["total"] == 7
+    assert payload["executable_total"] == 0
+    assert all(item["status"] == "planned" for item in payload["workflows"])
+    assert all(item["executable"] is False for item in payload["workflows"])
+    assert all(item["permission_scopes"] == [] for item in payload["workflows"])
+
+    seo = client.get("/api/v1/workflows", params={"category": "seo"})
+    assert seo.status_code == 200
+    assert all(item["category"] == "seo" for item in seo.json()["workflows"])
+
+    searched = client.get("/api/v1/workflows", params={"q": "competitor"})
+    assert searched.status_code == 200
+    assert [item["slug"] for item in searched.json()["workflows"]] == ["competitor-profiling"]
+
+    detail = client.get("/api/v1/workflows/seo-audit")
+    assert detail.status_code == 200
+    assert detail.json()["executable"] is False
+    assert client.get("/api/v1/workflows/unknown").status_code == 404
