@@ -1,9 +1,11 @@
 """Versioned, tenant-scoped project API."""
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.crawler.audit_schemas import SEOAuditRunRead
+from app.crawler.audit_service import list_audit_runs
 from app.db.models import Membership
 from app.db.session import get_session
 from app.identity.dependencies import AuthContext, require_csrf
@@ -44,6 +46,19 @@ def read_tenant_project(
     membership: Membership = Depends(get_current_membership),
 ) -> ProjectRead:
     return service.get_project(db, membership, project_id)
+
+
+@router.get("/{project_id}/audits", response_model=list[SEOAuditRunRead])
+def read_project_audit_history(
+    project_id: UUID,
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_session),
+    membership: Membership = Depends(get_current_membership),
+) -> list[SEOAuditRunRead]:
+    return [
+        SEOAuditRunRead.model_validate(item)
+        for item in list_audit_runs(db, membership, project_id, limit)
+    ]
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)
