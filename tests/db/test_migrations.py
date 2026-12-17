@@ -43,3 +43,39 @@ def test_tenant_migration_refuses_unmapped_legacy_projects(migration_context):
         connection.execute(sa.text("DELETE FROM projects"))
     command.upgrade(config, "head")
     assert inspect(engine).has_table("user_sessions")
+
+@pytest.mark.skipif(not os.getenv("AMI_DATABASE_URL"), reason="PostgreSQL test service is not configured")
+def test_project_migration_refuses_downgrade_when_project_rows_exist(migration_context):
+    from uuid import uuid4
+
+    config, engine = migration_context
+    command.downgrade(config, "base")
+    command.upgrade(config, "head")
+    user_id, tenant_id, project_id = uuid4(), uuid4(), uuid4()
+    with engine.begin() as connection:
+        connection.execute(
+            sa.text("INSERT INTO users (id, email, password_hash) VALUES (:id, :email, :password_hash)"),
+            {"id": user_id, "email": "migration@example.com", "password_hash": "test-hash"},
+        )
+        connection.execute(
+            sa.text("INSERT INTO tenants (id, name) VALUES (:id, :name)"),
+            {"id": tenant_id, "name": "Migration tenant"},
+        )
+        connection.execute(
+            sa.text("INSERT INTO projects (id, tenant_id, created_by, name, website_url) "
+                    "VALUES (:id, :tenant_id, :created_by, :name, :url)"),
+            {"id": project_id, "tenant_id": tenant_id, "created_by": user_id,
+             "name": "Keep me", "url": "https://keep.example"},
+        )
+
+    with pytest.raises(RuntimeError, match="cannot downgrade.*project rows"):
+        command.downgrade(config, "0002_identity_tenancy")
+
+    with engine.connect() as connection:
+        row = connection.execute(
+            sa.text("SELECT id, name, website_url FROM projects WHERE id = :id"),
+            {"id": project_id},
+        ).one()
+        assert str(row.id) == str(project_id)
+        assert row.name == "Keep me"
+        assert row.website_url == "https://keep.example"
