@@ -142,3 +142,17 @@ Do not expose crawl creation to users until all are true:
 - **G — Verification:** complete unit, integration, network isolation, tenant, and browser tests; obtain independent security review.
 
 No cloud resources, paid services, external provider accounts, production deployment, or public crawl activation are part of this plan.
+
+
+## Implementation update — schema foundation
+
+The first schema increment is now implemented in the feature branch:
+
+- `crawl_jobs` stores tenant, project, and requester ownership; requested URL; optional tenant-scoped idempotency key; status; retry counters; worker lease metadata; timestamps; and sanitized failure fields.
+- Allowed states are constrained at the database boundary to `pending`, `running`, `succeeded`, `failed`, and `cancelled`.
+- Database checks reject negative attempt counts and non-positive retry limits.
+- Indexes support status/creation-time scheduling and tenant/project history queries.
+- Foreign keys enforce tenant, project, and requester references. A downgrade refuses to drop non-empty crawl-job data.
+- No enqueue endpoint, queue adapter, scheduler, worker, lease-claiming routine, network execution, or public crawl capability has been implemented.
+
+The model and migration are a durable persistence contract only. The next increment should add a deterministic queue interface and lifecycle service with concurrency/idempotency tests before any worker is connected. The execution plan's target-state names above are conceptual; the implemented database states are the five values listed in this section.
