@@ -4,7 +4,7 @@
 
 ## Verified CI baseline
 
-The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs Ruff plus the full pytest suite against the database service. On commit `9907b0ef73b8b07300dd0f235fb72a498c290553`, both push run #102 and pull-request run #103 completed successfully. Pytest reported **44 passed, 0 failed**. The preceding exact-head CI also confirmed the OpenAPI contract test.
+The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs Ruff plus the full pytest suite against the database service. On exact head `2d8b1eef5c2afee0808b925e43c0309a514d7998`, push run #106 and pull-request run #107 both completed successfully. Ruff reported “All checks passed!” and pytest reported **44 passed, 0 failed, 1 warning**.
 
 Current automated coverage is organized as follows:
 

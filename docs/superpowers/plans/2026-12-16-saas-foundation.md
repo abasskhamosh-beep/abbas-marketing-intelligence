@@ -95,15 +95,16 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Files:** Modify .github/workflows/tests.yml, pyproject.toml, README.md, docs/PROJECT_AUDIT.md, docs/TEST_STRATEGY.md and docs/DEPLOYMENT_GUIDE.md.
 
-- [ ] Select and pin lint/type tools before adding checks.
-- [ ] Provision PostgreSQL in CI for migration and integration tests.
-- [ ] Run the complete CI-equivalent command set.
-- [ ] Update docs with actual commands and observed results.
-- [ ] Review diff for scope and secret leakage.
-- [ ] Commit: ci: add database and quality gates.
+- [x] Select and pin Ruff 0.17.7 for linting; defer a separate static type checker until the API contracts stabilize.
+- [x] Provision PostgreSQL 16 in CI for migration and integration tests (introduced during Task 2).
+- [x] Run the complete CI-equivalent command set: `ruff check .` and `pytest`.
+- [x] Update README, test strategy, project audit and deployment guidance with current commands and verified results.
+- [x] Review the changed-file list and source diff for scope and accidental secret exposure; no secrets were added.
+- [x] Commit: ci: add pinned Ruff lint and refresh deployment audit docs.
+- Verification: GitHub Actions runs #106 (push) and #107 (pull_request), on exact head `2d8b1eef5c2afee0808b925e43c0309a514d7998`, both succeeded. Ruff reported “All checks passed!” and pytest reported **44 passed, 0 failed, 1 warning**.
 
 ## Execution order and release gate
 
 Tasks 1 and 2 establish lifecycle and persistence. Task 3 depends on Task 2. Task 4 depends on Tasks 2 and 3. Task 5 validates the integrated foundation. Redis/Celery, crawler, AI Gateway, provider integrations, billing, WordPress, Android and Windows are outside this plan.
 
-Accept only when tests run on the exact branch head, tenant-isolation negative tests pass, migrations are reproducible, the PR diff is reviewed and no critical security issue remains. This plan does not authorize merge or production deployment.
+Accept the backend foundation only when tests run on the exact branch head, tenant-isolation negative tests pass, migrations are reproducible and the PR diff has been reviewed. A separate independent security/code review is still required before merge; this plan does not authorize merge or production deployment.

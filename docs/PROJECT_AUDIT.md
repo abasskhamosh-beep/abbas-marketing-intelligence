@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-17  
 **Reviewed branch:** feature/saas-foundation-task1-lifecycle  
 **Pull request:** [#4](https://github.com/abasskhamosh-beep/abbas-marketing-intelligence/pull/4) — Draft, open, unmerged  
-**Reviewed head:** 9907b0ef73b8b07300dd0f235fb72a498c290553
+**Reviewed head:** 2d8b1eef5c2afee0808b925e43c0309a514d7998
 
 ## Executive summary
 
@@ -34,8 +34,8 @@ This is a backend foundation, not a complete commercial SaaS product and not pro
 | Projects | UUID identifiers, tenant ownership and per-tenant website URL uniqueness |
 | Compatibility | Legacy project aliases remain authenticated, tenant-scoped and deprecated |
 | Skills | Public, read-only catalog with 53 metadata records |
-| Tests | 44 pytest tests; PostgreSQL 16 in CI |
-| Static lint | Pinned Ruff lint check in CI |
+| Tests | 44 pytest tests; PostgreSQL 16 in CI; runs #106/#107 passed |
+| Static lint | Ruff 0.17.7 pinned; Ruff check passed in CI |
 | CI | GitHub Actions runs lint and pytest on push and pull requests |
 
 ## Material limitations
