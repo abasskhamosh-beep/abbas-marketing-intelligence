@@ -1,9 +1,9 @@
 const translations = {
   fa: {
-    brand:"عباس مارکتینگ",workspace:"فضای کاری",menu:"منوی اصلی",overview:"نمای کلی",projects:"پروژه‌ها",audits:"ممیزی SEO",workflows:"گردش‌کارها",reports:"گزارش‌ها",workspaceSection:"فضای کاری",settings:"تنظیمات",owner:"حساب کاربری",connected:"حساب متصل",overviewLabel:"مرکز کنترل بازاریابی دیجیتال",welcome:"نمای کلی فضای کاری",welcomeSub:"پروژه‌ها و وضعیت فضای کاری خود را مدیریت کنید.",newProject:"پروژه جدید",demoNotice:"پروژه‌ها از فضای کاری انتخاب‌شده بارگذاری می‌شوند. شاخص‌های SEO پس از اجرای ممیزی واقعی نمایش داده خواهند شد.",activeProjects:"پروژه‌های ثبت‌شده",auditsDone:"ممیزی‌های انجام‌شده",openIssues:"مسائل نیازمند بررسی",reportsReady:"گزارش‌های آماده",liveData:"داده زنده",notAvailable:"هنوز در دسترس نیست",recentProjects:"پروژه‌ها",recentProjectsSub:"اطلاعات واقعی پروژه‌های این فضای کاری",viewAll:"مشاهده همه",searchProjects:"جست‌وجوی پروژه...",projectName:"نام پروژه",projectWebsite:"وب‌سایت",createdAt:"تاریخ ایجاد",noProjects:"هنوز پروژه‌ای در این فضای کاری ثبت نشده است.",loadingProjects:"در حال بارگذاری پروژه‌ها...",activity:"فعالیت‌های اخیر",activitySub:"رویدادهای ثبت‌شده در فضای کاری",activityUnavailable:"هنوز رویدادی برای نمایش ثبت نشده است.",workflowTitle:"گردش‌کارهای هوشمند",workflowSub:"قابلیت‌های برنامه‌ریزی‌شده پلتفرم",allWorkflows:"همه گردش‌کارها",seoAuditDesc:"بررسی فنی و ساختاری وب‌سایت",aiSeoDesc:"تحلیل فرصت‌های جست‌وجو با هوش مصنوعی",schemaDesc:"بررسی داده‌های ساختاریافته",planned:"برنامه‌ریزی‌شده",footer:"ساخته‌شده برای تحلیل دقیق‌تر، نه وعده‌های غیرواقعی.",signInTitle:"ورود به فضای کاری",signInSub:"برای مشاهده پروژه‌ها وارد حساب خود شوید.",emailLabel:"ایمیل",passwordLabel:"رمز عبور",signInButton:"ورود امن",authSecurityNote:"نشست با کوکی امن و محافظت CSRF مدیریت می‌شود.",logout:"خروج",loginFailed:"ورود انجام نشد. ایمیل و رمز عبور را بررسی کنید.",loadFailed:"بارگذاری اطلاعات ناموفق بود. دوباره تلاش کنید.",projectCreateLater:"ایجاد پروژه در مرحله بعدی فعال می‌شود.",switchWorkspace:"فضای کاری تغییر کرد."
+    brand:"عباس مارکتینگ",workspace:"فضای کاری",menu:"منوی اصلی",overview:"نمای کلی",projects:"پروژه‌ها",audits:"ممیزی SEO",workflows:"گردش‌کارها",reports:"گزارش‌ها",workspaceSection:"فضای کاری",settings:"تنظیمات",owner:"حساب کاربری",connected:"حساب متصل",overviewLabel:"مرکز کنترل بازاریابی دیجیتال",welcome:"نمای کلی فضای کاری",welcomeSub:"پروژه‌ها و وضعیت فضای کاری خود را مدیریت کنید.",newProject:"پروژه جدید",demoNotice:"پروژه‌ها از فضای کاری انتخاب‌شده بارگذاری می‌شوند. شاخص‌های SEO پس از اجرای ممیزی واقعی نمایش داده خواهند شد.",activeProjects:"پروژه‌های ثبت‌شده",auditsDone:"ممیزی‌های انجام‌شده",openIssues:"مسائل نیازمند بررسی",reportsReady:"گزارش‌های آماده",liveData:"داده زنده",notAvailable:"هنوز در دسترس نیست",recentProjects:"پروژه‌ها",recentProjectsSub:"اطلاعات واقعی پروژه‌های این فضای کاری",viewAll:"مشاهده همه",searchProjects:"جست‌وجوی پروژه...",projectName:"نام پروژه",projectWebsite:"وب‌سایت",createdAt:"تاریخ ایجاد",noProjects:"هنوز پروژه‌ای در این فضای کاری ثبت نشده است.",loadingProjects:"در حال بارگذاری پروژه‌ها...",activity:"فعالیت‌های اخیر",activitySub:"رویدادهای ثبت‌شده در فضای کاری",activityUnavailable:"هنوز رویدادی برای نمایش ثبت نشده است.",workflowTitle:"گردش‌کارهای هوشمند",workflowSub:"قابلیت‌های برنامه‌ریزی‌شده پلتفرم",allWorkflows:"همه گردش‌کارها",seoAuditDesc:"بررسی فنی و ساختاری وب‌سایت",aiSeoDesc:"تحلیل فرصت‌های جست‌وجو با هوش مصنوعی",schemaDesc:"بررسی داده‌های ساختاریافته",planned:"برنامه‌ریزی‌شده",footer:"ساخته‌شده برای تحلیل دقیق‌تر، نه وعده‌های غیرواقعی.",signInTitle:"ورود به فضای کاری",signInSub:"برای مشاهده پروژه‌ها وارد حساب خود شوید.",emailLabel:"ایمیل",passwordLabel:"رمز عبور",signInButton:"ورود امن",authSecurityNote:"نشست با کوکی امن و محافظت CSRF مدیریت می‌شود.",logout:"خروج",loginFailed:"ورود انجام نشد. ایمیل و رمز عبور را بررسی کنید.",loadFailed:"بارگذاری اطلاعات ناموفق بود. دوباره تلاش کنید.",projectCreateLater:"ثبت پروژه جدید",createProjectTitle:"ثبت پروژه جدید",editProjectTitle:"ویرایش پروژه",projectNameLabel:"نام پروژه",projectWebsiteLabel:"آدرس وب‌سایت",projectActions:"عملیات",editProject:"ویرایش",deleteProject:"حذف",cancel:"انصراف",saveProject:"ذخیره پروژه",savingProject:"در حال ذخیره...",projectSaved:"اطلاعات پروژه ذخیره شد.",projectDeleted:"پروژه حذف شد.",deleteConfirm:"پروژه «{name}» حذف شود؟ این عملیات قابل بازگشت نیست.",projectCreateDenied:"نقش شما اجازه مدیریت پروژه را ندارد.",switchWorkspace:"فضای کاری تغییر کرد."
   },
   en: {
-    brand:"Abbas Marketing",workspace:"Workspace",menu:"MAIN MENU",overview:"Overview",projects:"Projects",audits:"SEO audits",workflows:"Workflows",reports:"Reports",workspaceSection:"WORKSPACE",settings:"Settings",owner:"Account",connected:"Connected",overviewLabel:"DIGITAL MARKETING CONTROL CENTER",welcome:"Workspace overview",welcomeSub:"Manage your projects and workspace status in one place.",newProject:"New project",demoNotice:"Projects are loaded from the selected workspace. SEO metrics will appear after real audits are implemented.",activeProjects:"Registered projects",auditsDone:"Audits completed",openIssues:"Issues to review",reportsReady:"Reports ready",liveData:"Live data",notAvailable:"Not available yet",recentProjects:"Projects",recentProjectsSub:"Real project data for this workspace",viewAll:"View all",searchProjects:"Search projects...",projectName:"Project",projectWebsite:"Website",createdAt:"Created",noProjects:"No projects have been added to this workspace yet.",loadingProjects:"Loading projects...",activity:"Recent activity",activitySub:"Events recorded in this workspace",activityUnavailable:"There are no activity events to show yet.",workflowTitle:"Smart workflows",workflowSub:"Planned platform capabilities",allWorkflows:"All workflows",seoAuditDesc:"Technical and structural website review",aiSeoDesc:"AI-assisted search opportunity analysis",schemaDesc:"Structured data validation",planned:"Planned",footer:"Built for precise analysis, not unrealistic promises.",signInTitle:"Sign in to your workspace",signInSub:"Sign in to view your projects.",emailLabel:"Email",passwordLabel:"Password",signInButton:"Sign in securely",authSecurityNote:"Sessions use secure cookies and CSRF protection.",logout:"Sign out",loginFailed:"Sign-in failed. Check your email and password.",loadFailed:"Could not load workspace data. Please try again.",projectCreateLater:"Project creation will be enabled in a later phase.",switchWorkspace:"Workspace changed."
+    brand:"Abbas Marketing",workspace:"Workspace",menu:"MAIN MENU",overview:"Overview",projects:"Projects",audits:"SEO audits",workflows:"Workflows",reports:"Reports",workspaceSection:"WORKSPACE",settings:"Settings",owner:"Account",connected:"Connected",overviewLabel:"DIGITAL MARKETING CONTROL CENTER",welcome:"Workspace overview",welcomeSub:"Manage your projects and workspace status in one place.",newProject:"New project",demoNotice:"Projects are loaded from the selected workspace. SEO metrics will appear after real audits are implemented.",activeProjects:"Registered projects",auditsDone:"Audits completed",openIssues:"Issues to review",reportsReady:"Reports ready",liveData:"Live data",notAvailable:"Not available yet",recentProjects:"Projects",recentProjectsSub:"Real project data for this workspace",viewAll:"View all",searchProjects:"Search projects...",projectName:"Project",projectWebsite:"Website",createdAt:"Created",noProjects:"No projects have been added to this workspace yet.",loadingProjects:"Loading projects...",activity:"Recent activity",activitySub:"Events recorded in this workspace",activityUnavailable:"There are no activity events to show yet.",workflowTitle:"Smart workflows",workflowSub:"Planned platform capabilities",allWorkflows:"All workflows",seoAuditDesc:"Technical and structural website review",aiSeoDesc:"AI-assisted search opportunity analysis",schemaDesc:"Structured data validation",planned:"Planned",footer:"Built for precise analysis, not unrealistic promises.",signInTitle:"Sign in to your workspace",signInSub:"Sign in to view your projects.",emailLabel:"Email",passwordLabel:"Password",signInButton:"Sign in securely",authSecurityNote:"Sessions use secure cookies and CSRF protection.",logout:"Sign out",loginFailed:"Sign-in failed. Check your email and password.",loadFailed:"Could not load workspace data. Please try again.",projectCreateLater:"New project",createProjectTitle:"Create a project",editProjectTitle:"Edit project",projectNameLabel:"Project name",projectWebsiteLabel:"Website URL",projectActions:"Actions",editProject:"Edit",deleteProject:"Delete",cancel:"Cancel",saveProject:"Save project",savingProject:"Saving...",projectSaved:"Project saved.",projectDeleted:"Project deleted.",deleteConfirm:"Delete project “{name}”? This action cannot be undone.",projectCreateDenied:"Your role cannot manage projects.",switchWorkspace:"Workspace changed."
   }
 };
 
@@ -11,6 +11,8 @@ const $ = (selector) => document.querySelector(selector);
 let language = "fa";
 let csrfToken = "";
 let currentTenantId = "";
+let currentTenantRole = "viewer";
+const projectsById = new Map();
 
 function toast(message) {
   const node = $("#toast");
@@ -58,7 +60,7 @@ async function api(path, options = {}) {
   if (response.status === 204) return null;
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = typeof payload.detail === "string" ? payload.detail : "Request failed (" + response.status + ")";
+    const message = typeof payload.detail === "string" ? payload.detail : Array.isArray(payload.detail) ? payload.detail.map((item) => item.msg).join(" ") : "Request failed (" + response.status + ")";
     const error = new Error(message);
     error.status = response.status;
     throw error;
@@ -94,7 +96,12 @@ function formatDate(value) {
 function renderProjects(projects) {
   const rows = $("#project-rows");
   rows.replaceChildren();
+  projectsById.clear();
+  const canEdit = ["owner", "admin", "member"].includes(currentTenantRole);
+  const canDelete = ["owner", "admin"].includes(currentTenantRole);
+  $("#new-project").hidden = !canEdit;
   projects.forEach((project) => {
+    projectsById.set(project.id, project);
     const row = document.createElement("tr");
     row.dataset.search = (project.name + " " + project.website_url).toLocaleLowerCase();
 
@@ -115,7 +122,28 @@ function renderProjects(projects) {
     createdCell.className = "date-cell";
     createdCell.textContent = formatDate(project.created_at);
 
-    row.append(nameCell, websiteCell, createdCell);
+    const actionsCell = document.createElement("td");
+    actionsCell.className = "project-actions";
+    if (canEdit) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "row-action";
+      edit.dataset.action = "edit";
+      edit.dataset.projectId = project.id;
+      edit.textContent = translations[language].editProject;
+      actionsCell.append(edit);
+    }
+    if (canDelete) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "row-action danger";
+      remove.dataset.action = "delete";
+      remove.dataset.projectId = project.id;
+      remove.textContent = translations[language].deleteProject;
+      actionsCell.append(remove);
+    }
+    if (!canEdit && !canDelete) actionsCell.textContent = "—";
+    row.append(nameCell, websiteCell, createdCell, actionsCell);
     rows.append(row);
   });
   $("#project-count").textContent = new Intl.NumberFormat(language === "fa" ? "fa-IR" : "en-US").format(projects.length);
@@ -152,9 +180,11 @@ async function loadWorkspace(user) {
     const option = document.createElement("option");
     option.value = tenant.id;
     option.textContent = tenant.name;
+    option.dataset.role = tenant.role;
     select.append(option);
   });
   currentTenantId = tenants[0].id;
+  currentTenantRole = tenants[0].role;
   select.value = currentTenantId;
   await loadProjects();
 }
@@ -184,6 +214,7 @@ $("#login-form").addEventListener("submit", async (event) => {
 
 $("#tenant-switch").addEventListener("change", async (event) => {
   currentTenantId = event.target.value;
+  currentTenantRole = event.target.selectedOptions[0]?.dataset.role || "viewer";
   try {
     await loadProjects();
     toast(translations[language].switchWorkspace);
@@ -217,7 +248,82 @@ document.querySelectorAll("[data-go]").forEach((button) => {
 });
 $("#project-search").addEventListener("input", renderProjectSearch);
 $("#dismiss-notice").addEventListener("click", () => $(".notice").remove());
-$("#new-project").addEventListener("click", () => toast(translations[language].projectCreateLater));
+function openProjectDialog(project = null) {
+  if (!["owner", "admin", "member"].includes(currentTenantRole)) {
+    toast(translations[language].projectCreateDenied);
+    return;
+  }
+  const dialog = $("#project-dialog");
+  const form = $("#project-form");
+  form.reset();
+  $("#project-form-error").hidden = true;
+  $("#project-form-error").textContent = "";
+  $("#project-dialog-title").textContent = translations[language][project ? "editProjectTitle" : "createProjectTitle"];
+  $("#project-name").value = project?.name || "";
+  $("#project-website").value = project?.website_url || "";
+  form.dataset.projectId = project?.id || "";
+  form.action = project ? "/api/v1/projects/" + encodeURIComponent(project.id) : "/api/v1/projects";
+  $("#project-save").textContent = translations[language].saveProject;
+  dialog.showModal();
+}
+
+$("#new-project").addEventListener("click", () => openProjectDialog());
+$("#project-cancel").addEventListener("click", () => $("#project-dialog").close());
+$("#project-close").addEventListener("click", () => $("#project-dialog").close());
+
+$("#project-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const button = $("#project-save");
+  const error = $("#project-form-error");
+  const projectId = form.dataset.projectId;
+  button.disabled = true;
+  button.textContent = translations[language].savingProject;
+  error.hidden = true;
+  try {
+    await api(projectId ? "/api/v1/projects/" + encodeURIComponent(projectId) : "/api/v1/projects", {
+      method: projectId ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: $("#project-name").value.trim(),
+        website_url: $("#project-website").value.trim()
+      })
+    });
+    $("#project-dialog").close();
+    await loadProjects();
+    toast(translations[language].projectSaved);
+  } catch (cause) {
+    error.textContent = cause.message || translations[language].loadFailed;
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+    button.textContent = translations[language].saveProject;
+  }
+});
+
+$("#project-rows").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const project = projectsById.get(button.dataset.projectId);
+  if (!project) return;
+  if (button.dataset.action === "edit") {
+    openProjectDialog(project);
+    return;
+  }
+  if (button.dataset.action !== "delete" || !["owner", "admin"].includes(currentTenantRole)) return;
+  const message = translations[language].deleteConfirm.replace("{name}", project.name);
+  if (!window.confirm(message)) return;
+  button.disabled = true;
+  try {
+    await api("/api/v1/projects/" + encodeURIComponent(project.id), { method: "DELETE" });
+    await loadProjects();
+    toast(translations[language].projectDeleted);
+  } catch (cause) {
+    toast(cause.message || translations[language].loadFailed);
+    button.disabled = false;
+  }
+});
 $("#logout-button").addEventListener("click", async () => {
   try {
     await api("/api/v1/auth/logout", { method: "POST" });
