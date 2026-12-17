@@ -4,7 +4,7 @@
 
 ## Verified CI baseline
 
-The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs the full pytest suite against the database service. On commit `db18346bf640baeea60a99058227237d563b8087`, both push run #100 and pull-request run #101 completed successfully with **44 passed, 0 failed**. The run included the explicit OpenAPI contract regression test.
+The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs Ruff plus the full pytest suite against the database service. On commit `9907b0ef73b8b07300dd0f235fb72a498c290553`, both push run #102 and pull-request run #103 completed successfully. Pytest reported **44 passed, 0 failed**. The preceding exact-head CI also confirmed the OpenAPI contract test.
 
 Current automated coverage is organized as follows:
 
@@ -14,6 +14,7 @@ Current automated coverage is organized as follows:
 - Tenancy: membership resolution, tenant selection, cross-tenant denial and role restrictions.
 - Projects: CRUD, duplicate URL conflict, cross-tenant read/update/delete denial, viewer restrictions and authenticated legacy aliases.
 - Catalog/API: health, 53-entry catalog integrity, category filtering, skill lookup/search and OpenAPI route visibility.
+- Static lint: Ruff with the pinned development dependency and core error/pyflakes rules.
 
 ## Test layers
 
@@ -53,7 +54,7 @@ Add idempotent retries, duplicate webhook handling, worker restart/cancellation,
 
 ## CI quality gates
 
-Current gate: dependency installation plus the full pytest suite against PostgreSQL 16. Formatting/lint, static typing, dependency/security scanning, package-build checks and browser E2E are not yet CI gates. Add tools only after selecting and pinning versions.
+Current gates: pinned Ruff lint and the full pytest suite against PostgreSQL 16. Static type checking, dependency/security scanning, package-build checks and browser E2E are not yet CI gates. Add them when the application contracts and dependency policy are ready.
 
 ## Test data policy
 

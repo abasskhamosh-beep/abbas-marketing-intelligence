@@ -1,80 +1,86 @@
 # Deployment Guide — Abbas Marketing Intelligence
 
-**Status:** Planned deployment baseline. No production deployment or container stack was observed in the audited branch.
+**Status:** Development/staging guidance only. No production deployment has been performed.
 
-## Environments
+## Implemented application requirements
 
-- Local development: isolated database and non-production credentials.
-- Staging: production-like settings with sandbox integrations/test data.
-- Production: private infrastructure, managed secrets, backups, monitoring and controlled release.
+- Python 3.11 or newer.
+- FastAPI application with lifespan-managed database engine.
+- PostgreSQL for production; `AMI_DATABASE_URL` must use PostgreSQL.
+- `AMI_SECRET_KEY` is required in production and must contain at least 32 characters.
+- Alembic migrations are the only supported schema-change mechanism.
+- CI currently provisions PostgreSQL 16 and runs Ruff plus pytest.
 
-Never reuse production credentials in local or CI environments.
+The local development configuration may fall back to SQLite when `AMI_DATABASE_URL` is not supplied. This fallback is not the production database configuration.
 
-## Target components
+## Local development
 
-- FastAPI API process.
-- Celery worker process(es); scheduler only when required.
-- PostgreSQL.
-- Redis.
-- Object storage for report artifacts.
-- TLS reverse proxy/load balancer.
-- Secret manager and centralized logs/metrics.
+1. Create and activate a Python virtual environment.
+2. Install development dependencies with `pip install -e ".[dev]"`.
+3. Start a local PostgreSQL database.
+4. Set `AMI_DATABASE_URL` to a PostgreSQL connection URL.
+5. Run `alembic upgrade head`.
+6. Run `ruff check .` and `pytest`.
+7. Start the API with `uvicorn app.main:app --reload`.
 
-This is a target topology, not provisioned infrastructure.
+Do not use real production credentials in local development or CI.
 
-## Configuration categories
+## Environment configuration
 
-| Category | Example | Handling |
+| Variable | Required | Purpose |
 |---|---|---|
-| Runtime | APP_ENV | Non-secret |
-| API | API_BASE_URL | Non-secret |
-| Database | DATABASE_URL | Secret |
-| Redis | REDIS_URL | Secret |
-| Auth | signing key reference | Secret |
-| Encryption | credential key reference | Secret |
-| Storage | bucket/endpoint | Credentials secret |
-| AI | provider/model/key reference | Optional; key secret |
-| Integrations | OAuth secrets | Secret |
+| `AMI_APP_ENV` | Production only | Set to `production` to enable production validation and secure cookies |
+| `AMI_DATABASE_URL` | Production | PostgreSQL connection URL |
+| `AMI_SECRET_KEY` | Production | Random secret, at least 32 characters |
+| `AMI_DB_PATH` | Optional local | SQLite fallback path for development |
 
-Final variable names and validation belong in implemented application settings. Never put real credentials in docs or source control. Add .env.example with placeholders only when configuration code exists.
+Use a secret manager for production values. Never commit credentials or paste them into issue/PR descriptions.
 
-## Local development target
+## Current CI
 
-1. Install supported Python runtime and dependencies.
-2. Start PostgreSQL and Redis (Docker Compose may be used).
-3. Set local-only environment variables.
-4. Run Alembic migrations.
-5. Start FastAPI.
-6. Start Celery workers separately.
-7. Run pytest and lint/type checks.
+The GitHub Actions workflow:
+- Runs on push to `main` and `feature/**`, and on pull requests.
+- Starts a PostgreSQL 16 service container.
+- Installs the package and pinned development dependencies.
+- Runs Ruff lint.
+- Runs the full pytest suite.
 
-Current MVP instead uses SQLite and does not require PostgreSQL or Redis.
+A green CI run does not prove production readiness.
 
-## CI/CD
+## Not provisioned
 
-Run tests/static checks on PRs, build immutable artifacts, deploy to staging after checks, run smoke/migration tests and require human approval for production promotion. Use gradual rollout and a documented rollback. Never automatically deploy a Draft PR.
+The following are future deployment components, not implemented or verified:
+- Container image and Docker Compose stack.
+- Managed PostgreSQL, Redis or Celery workers.
+- Object storage.
+- TLS reverse proxy/load balancer.
+- Secret manager integration and automated secret rotation.
+- Centralized logs, metrics, tracing and alerting.
+- Automated backups and restore drills.
+- Staging/production deployment workflow and rollback automation.
 
-## Database and recovery
+## Migration safety
 
-Use Alembic. Verify backups before production migrations. Prefer expand/migrate/contract. Define RPO/RTO. Test restores regularly in isolation. Record migration duration and lock impact.
-
-## Security and observability
-
-TLS for external traffic; do not expose DB/Redis publicly. Restrict crawler worker egress. Use least-privilege service identities and secret rotation. Monitor request latency/errors, queue depth/retries, database/Redis health, provider quotas/freshness and crawler limits. Logs use correlation IDs and omit secrets.
+- Always test migrations against a disposable PostgreSQL database before release.
+- The tenant-project migration refuses to proceed when legacy project rows exist without explicit tenant/user mapping.
+- Downgrade refuses to change the project schema while tenant-owned project rows exist.
+- Never delete or reassign legacy data as an implicit migration side effect.
+- Define backup, RPO and RTO requirements and verify restore before production migrations.
 
 ## Release checklist
 
-- [ ] CI and security gates pass on exact release commit.
-- [ ] Migrations tested and backup verified.
-- [ ] Secrets injected from secret manager.
-- [ ] TLS/network restrictions verified.
-- [ ] Health/readiness checks pass.
-- [ ] Workers and queues healthy.
-- [ ] Monitoring/alerts active.
-- [ ] Rollback tested.
-- [ ] Support/incident ownership assigned.
-- [ ] No critical/high unresolved security findings.
+- [ ] CI passes on the exact release commit.
+- [ ] Independent security/code review is completed.
+- [ ] Rate limiting, account recovery and MFA decisions are resolved.
+- [ ] Migrations and rollback strategy are reviewed.
+- [ ] Backup and restore are tested.
+- [ ] Secrets are injected from a secret manager.
+- [ ] TLS and network restrictions are verified.
+- [ ] Monitoring and alerting are active.
+- [ ] Rollback is tested.
+- [ ] No critical/high security findings remain.
+- [ ] Human release approval is recorded.
 
 ## Current limitation
 
-No verified Docker Compose, production infrastructure, PostgreSQL, Redis, automated backups, deployment workflow or production monitoring exists in the audited branch. Do not treat this document as evidence those components are deployed.
+This repository branch is not a production deployment. Do not point public customer traffic at it or treat this guide as evidence that hosting, monitoring, backups or deployment infrastructure exists.

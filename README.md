@@ -16,7 +16,7 @@
 - PostgreSQL و Psycopg 3
 - Argon2id برای هش رمز عبور
 - نشست‌های سمت سرور با کوکی HttpOnly
-- Pytest و GitHub Actions
+- Pytest، Ruff و GitHub Actions
 
 ## راه‌اندازی توسعه
 
@@ -57,15 +57,16 @@ uvicorn app.main:app --reload
 
 در محیط production باید `AMI_APP_ENV=production` و یک `AMI_SECRET_KEY` تصادفی با حداقل ۳۲ کاراکتر تنظیم شود. کلید محرمانه را در مخزن Git قرار ندهید.
 
-## اجرای تست‌ها
+## اجرای بررسی‌ها
 
-برای اجرای کامل تست‌ها، PostgreSQL را در دسترس قرار دهید و سپس اجرا کنید:
+برای اجرای بررسی‌های مشابه CI، PostgreSQL را در دسترس قرار دهید و سپس اجرا کنید:
 
 ```bash
+ruff check .
 pytest
 ```
 
-GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفاده می‌کند.
+GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفاده می‌کند. Ruff با نسخه ثابت‌شده در وابستگی‌های توسعه اجرا می‌شود.
 
 ## APIهای پیاده‌سازی‌شده
 
