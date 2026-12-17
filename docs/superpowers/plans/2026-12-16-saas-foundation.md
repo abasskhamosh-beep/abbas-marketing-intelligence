@@ -36,24 +36,26 @@
 
 **Interfaces:** Typed settings loaded from environment; FastAPI lifespan context; current route behavior preserved.
 
-- [ ] Write lifecycle/config tests: clean startup/shutdown, invalid required config, local defaults without production secrets.
-- [ ] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
-- [ ] Implement validated settings and replace deprecated on_event startup with lifespan.
-- [ ] Run pytest -q; existing and new tests must pass.
-- [ ] Commit: refactor: use validated settings and FastAPI lifespan.
+- [x] Write lifecycle/config tests: clean startup/shutdown, invalid required config, local defaults without production secrets.
+- [x] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
+- [x] Implement validated settings and replace deprecated on_event startup with lifespan.
+- [x] Run pytest -q; existing and new tests must pass.
+- Verification: GitHub Actions run #69 completed successfully: 14 passed, 1 Starlette/httpx deprecation warning.
+- [x] Commit: refactor: use validated settings and FastAPI lifespan.
 
 ### Task 2: PostgreSQL persistence and migrations
 
 **Files:** Create app/db/base.py, app/db/session.py, app/db/models/, alembic.ini, migrations/env.py, initial migration and tests/db/. Modify pyproject.toml and CI.
 
-**Interfaces:** SQLAlchemy engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
+**Interfaces:** SQLAlchemy 2.x engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
 
-- [ ] Write database session and metadata tests.
-- [ ] Add PostgreSQL service to CI and verify tests fail before implementation.
-- [ ] Add SQLAlchemy 2.x, PostgreSQL driver and Alembic dependencies.
-- [ ] Implement database session/configuration and initial migration.
-- [ ] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
-- [ ] Commit: feat: add PostgreSQL and Alembic foundation.
+- [x] Write database session and metadata tests.
+- [x] Add PostgreSQL service to CI and verify tests fail before implementation.
+- [x] Add SQLAlchemy 2.x, PostgreSQL driver and Alembic dependencies.
+- [x] Implement database session/configuration and initial migration.
+- [x] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
+- [x] Commit: feat: add PostgreSQL and Alembic foundation.
+- Verification: GitHub Actions runs #78 and #79 completed successfully; 19 tests passed, including Alembic upgrade/downgrade against PostgreSQL 16.
 
 Do not automatically delete or import any local SQLite file. A separate import command requires an agreed owner-to-tenant mapping.
 
@@ -63,15 +65,14 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Interfaces:** User identity model, authentication service, tenant/membership models, role policy, authenticated request dependency and tenant context dependency.
 
-**Decision to confirm before coding:** Recommended first release is first-party email/password auth with Argon2id hashing and revocable server-side sessions in Secure, HttpOnly cookies plus CSRF protection. External OIDC can follow. Do not store browser bearer tokens in localStorage.
-
-- [ ] Write signup/login/logout/session-revocation and membership tests.
-- [ ] Write negative tests for anonymous, revoked and wrong-role requests.
-- [ ] Implement identity/tenant models and Alembic migrations.
-- [ ] Implement authentication/session services and cookie/CSRF handling.
-- [ ] Implement tenant membership resolution and role checks.
-- [ ] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
-- [ ] Commit: feat: add tenant identity and membership authorization.
+- [x] Write signup/login/logout/session-revocation and membership tests.
+- [x] Write negative tests for anonymous, revoked and wrong-role requests.
+- [x] Implement identity/tenant models and Alembic migrations.
+- [x] Implement authentication/session services and cookie/CSRF handling.
+- [x] Implement tenant membership resolution and role checks.
+- [x] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
+- [x] Commit: feat: add tenant identity and membership authorization.
+- Verification: GitHub Actions run #84 succeeded; 37 tests passed, including authentication, CSRF, session revocation/expiry, tenant membership and role-denial tests.
 
 ### Task 4: Tenant-scoped projects and API versioning
 
@@ -79,29 +80,31 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Interfaces:** Project service accepts authenticated tenant context; all project operations are tenant-scoped; skills catalog remains read-only.
 
-- [ ] Write same-tenant project CRUD tests.
-- [ ] Write cross-tenant and anonymous access denial tests.
-- [ ] Implement tenant-scoped project repository/service.
-- [ ] Implement /api/v1/projects and consistent error responses.
-- [ ] Verify skills catalog endpoints remain unchanged.
-- [ ] Run pytest -q and OpenAPI checks.
-- [ ] Commit: feat: scope project API to authenticated tenants.
-
-Legacy /api/projects behavior must be explicitly deprecated behind authentication or removed only after a compatibility decision.
+- [x] Write same-tenant project CRUD tests.
+- [x] Write cross-tenant and anonymous access denial tests.
+- [x] Implement tenant-scoped project repository/service.
+- [x] Implement /api/v1/projects and authenticated compatibility behavior for /api/projects.
+- [x] Verify skills catalog endpoints remain public, read-only and functional.
+- [x] Verify OpenAPI exposes versioned project routes and does not publish legacy aliases.
+- [x] Run the complete pytest suite and migration checks on the exact branch head.
+- [x] Commit: feat: scope project API to authenticated tenants.
+- Verification: GitHub Actions runs #100 (push) and #101 (pull_request), on exact head `db18346bf640baeea60a99058227237d563b8087`, both succeeded. PostgreSQL 16-backed pytest suite: **44 passed, 0 failed**, with 1 Starlette/httpx deprecation warning.
+- Migration policy: refuse non-empty legacy project tables until an explicit tenant and user mapping is provided; never auto-assign or discard legacy rows. Downgrade refuses to change the schema while tenant-scoped project rows exist.
 
 ### Task 5: CI quality gates and documentation
 
 **Files:** Modify .github/workflows/tests.yml, pyproject.toml, README.md, docs/PROJECT_AUDIT.md, docs/TEST_STRATEGY.md and docs/DEPLOYMENT_GUIDE.md.
 
-- [ ] Select and pin lint/type tools before adding checks.
-- [ ] Provision PostgreSQL in CI for migration and integration tests.
-- [ ] Run the complete CI-equivalent command set.
-- [ ] Update docs with actual commands and observed results.
-- [ ] Review diff for scope and secret leakage.
-- [ ] Commit: ci: add database and quality gates.
+- [x] Select and pin Ruff 0.17.7 for linting; defer a separate static type checker until the API contracts stabilize.
+- [x] Provision PostgreSQL 16 in CI for migration and integration tests (introduced during Task 2).
+- [x] Run the complete CI-equivalent command set: `ruff check .` and `pytest`.
+- [x] Update README, test strategy, project audit and deployment guidance with current commands and verified results.
+- [x] Review the changed-file list and source diff for scope and accidental secret exposure; no secrets were added.
+- [x] Commit: ci: add pinned Ruff lint and refresh deployment audit docs.
+- Verification: GitHub Actions runs #106 (push) and #107 (pull_request), on exact head `2d8b1eef5c2afee0808b925e43c0309a514d7998`, both succeeded. Ruff reported “All checks passed!” and pytest reported **44 passed, 0 failed, 1 warning**.
 
 ## Execution order and release gate
 
 Tasks 1 and 2 establish lifecycle and persistence. Task 3 depends on Task 2. Task 4 depends on Tasks 2 and 3. Task 5 validates the integrated foundation. Redis/Celery, crawler, AI Gateway, provider integrations, billing, WordPress, Android and Windows are outside this plan.
 
-Accept only when tests run on the exact branch head, tenant-isolation negative tests pass, migrations are reproducible, the PR diff is reviewed and no critical security issue remains. This plan does not authorize merge or production deployment.
+Accept the backend foundation only when tests run on the exact branch head, tenant-isolation negative tests pass, migrations are reproducible and the PR diff has been reviewed. A separate independent security/code review is still required before merge; this plan does not authorize merge or production deployment.

@@ -1,37 +1,71 @@
 # API Specification — Abbas Marketing Intelligence
 
-**Status:** Current endpoints and proposed contract. Proposed routes are not implemented.
+**Status:** Current endpoints and implemented foundation contract.
 
 ## Conventions
 
-- Future stable base path: /api/v1.
+- Stable versioned base path: `/api/v1`.
 - JSON UTF-8, UTC ISO-8601 timestamps.
-- OpenAPI generated from FastAPI and reviewed as a contract.
-- Authentication required except explicitly public health/readiness routes.
-- Tenant context derived from authenticated membership.
-- Cursor pagination for large collections.
-- Idempotency keys for mutations where duplicate execution is harmful.
+- OpenAPI generated from FastAPI.
+- Authentication required except explicitly public health and read-only skill-catalog routes.
+- Tenant context is derived from authenticated membership. `X-Tenant-ID` selects only a tenant the authenticated user belongs to.
+- When a user belongs to multiple tenants, `X-Tenant-ID` is required; otherwise the sole membership is selected.
+- UUIDs are identifiers, not authorization credentials.
 
 ## Current verified endpoints
 
-| Method | Path | Status |
-|---|---|---|
-| GET | /health | Implemented |
-| POST | /api/projects | Implemented; currently unauthenticated |
-| GET | /api/projects | Implemented; currently unauthenticated |
-| GET | /api/skills | Implemented; read-only metadata |
-| GET | /api/skills/categories | Implemented |
-| GET | /api/skills/{slug} | Implemented |
+| Method | Path | Access | Status |
+|---|---|---|---|
+| GET | /health | Public | Implemented |
+| GET | /api/skills | Public, read-only | Implemented |
+| GET | /api/skills/categories | Public, read-only | Implemented |
+| GET | /api/skills/{slug} | Public, read-only | Implemented |
+| GET | /api/v1/auth/csrf | Public CSRF bootstrap | Implemented |
+| POST | /api/v1/auth/signup | Pre-auth CSRF | Implemented |
+| POST | /api/v1/auth/login | Pre-auth CSRF | Implemented |
+| GET | /api/v1/auth/me | Authenticated | Implemented |
+| POST | /api/v1/auth/logout | Authenticated + CSRF | Implemented |
+| GET | /api/v1/tenants | Authenticated | Implemented |
+| POST | /api/v1/tenants | Authenticated + CSRF | Implemented |
+| GET | /api/v1/projects | Tenant member | Implemented |
+| POST | /api/v1/projects | Owner/admin/member + CSRF | Implemented |
+| GET | /api/v1/projects/{id} | Tenant member | Implemented |
+| PATCH | /api/v1/projects/{id} | Owner/admin/member + CSRF | Implemented |
+| DELETE | /api/v1/projects/{id} | Owner/admin + CSRF | Implemented |
 
-Current project routes must not be exposed as a public multi-tenant API until authentication and tenant isolation exist.
+## Project API
 
-## Proposed namespaces
+Project records contain UUID `id`, `tenant_id`, `created_by`, `name`, `website_url`, `created_at` and `updated_at`. Website URL uniqueness is scoped to a tenant, so separate tenants may register the same URL.
+
+- List response: `{"projects": [...]}`.
+- Create response: one project, HTTP 201.
+- Read/update response: one project, HTTP 200.
+- Delete response: HTTP 204.
+- Duplicate URL within one tenant: HTTP 409.
+- A project ID outside the selected tenant returns HTTP 404 for read, update and delete.
+- Viewer can read but cannot create, update or delete.
+- Owner/admin/member can create and update; only owner/admin can delete.
+- Mutating requests require the session-bound `X-CSRF-Token`.
+
+### Deprecated compatibility aliases
+
+`GET /api/projects` and `POST /api/projects` remain temporarily available for compatibility. They require authentication, tenant membership and the same role/CSRF controls as the versioned API. Both return `Deprecation: true` and a `Link` header pointing to `/api/v1/projects`. They are not public endpoints.
+
+## Error semantics
+
+- 400 malformed or semantically invalid tenant selection.
+- 401 unauthenticated, missing, expired or revoked session.
+- 403 authenticated but role/CSRF denied.
+- 404 absent or cross-tenant resource (intentionally concealed).
+- 409 duplicate website URL within the selected tenant.
+- 422 schema validation failure.
+
+The broader standard error envelope, pagination, idempotency and request IDs remain future work.
+
+## Future namespaces
 
 | Namespace | Resource examples | Phase |
 |---|---|---|
-| /api/v1/auth | login, logout, refresh, sessions | Foundation |
-| /api/v1/tenants | tenants, members, invitations, roles | Foundation |
-| /api/v1/projects | projects, websites, verification | Foundation |
 | /api/v1/integrations | providers, connections, sync status | Integrations |
 | /api/v1/seo | audit requests, crawl jobs, findings | SEO |
 | /api/v1/research | keywords, competitors, observations | Research |
@@ -43,38 +77,4 @@ Current project routes must not be exposed as a public multi-tenant API until au
 | /api/v1/billing | plans, subscriptions, usage | SaaS |
 | /api/v1/admin | platform operations | Admin |
 
-## Error envelope
-
-    {
-      "error": {
-        "code": "resource_not_found",
-        "message": "The requested resource was not found.",
-        "request_id": "opaque-correlation-id",
-        "details": []
-      }
-    }
-
-Do not expose stack traces, SQL details, secrets or raw internal provider responses.
-
-## HTTP semantics
-
-- 200 read/update success.
-- 201 created.
-- 202 asynchronous job accepted.
-- 204 success without body.
-- 400 malformed/semantically invalid request.
-- 401 unauthenticated.
-- 403 authenticated but unauthorized.
-- 404 absent or intentionally concealed resource.
-- 409 state/idempotency conflict.
-- 422 schema validation failure.
-- 429 rate limited.
-- 5xx unexpected failure with request ID.
-
-## Async jobs
-
-Long-running crawls, syncs and exports return 202 with a job resource. States: queued, running, succeeded, failed, cancelled. Include timestamps and safe failure codes. Retries must not duplicate side effects.
-
-## Security and compatibility
-
-Authorize every tenant resource and nested ID. UUIDs are not authorization. External mutations require preview and approval bound to exact target/payload. Apply rate, size and input limits. Avoid breaking changes within /api/v1; contract tests protect OpenAPI compatibility. Mobile/desktop clients must tolerate additive fields and feature gating.
+Long-running jobs, provider integrations, crawler, AI execution and billing are not implemented in this phase.
