@@ -59,9 +59,17 @@ def test_rejects_unsafe_url_shapes(url: str) -> None:
         ("fc00::1",),
         ("fe80::1",),
         ("8.8.8.8", "127.0.0.1"),
+        ("224.0.0.1",),
+        ("ff02::1",),
+        ("::ffff:127.0.0.1",),
+        ("::ffff:8.8.8.8",),
+        ("64:ff9b::a9fe:a9fe",),
+        ("64:ff9b:1::a9fe:a9fe",),
+        ("2002:a9fe:a9fe::1",),
+        ("2001:0000:4136:e378:8000:63bf:3fff:fdd2",),
     ],
 )
-def test_rejects_private_or_mixed_dns_answers(answers: tuple[str, ...]) -> None:
+def test_rejects_non_public_or_transition_dns_answers(answers: tuple[str, ...]) -> None:
     def resolver(_: str, __: int) -> tuple[str, ...]:
         return answers
 
@@ -84,9 +92,6 @@ def test_redirect_target_must_be_validated_independently() -> None:
     # invoke it again for every Location header rather than trusting the first host.
     with pytest.raises(URLPolicyError):
         validate_target("http://169.254.169.254/latest/meta-data/")
-
-
-
 
 
 def test_pinned_resolver_returns_only_approved_addresses() -> None:

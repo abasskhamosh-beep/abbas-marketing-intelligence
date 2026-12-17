@@ -4,11 +4,26 @@
 
 ## وضعیت فعلی
 
-این مخزن در حال توسعه است. شاخه `feature/saas-foundation-task1-lifecycle` پایه بک‌اند چندمستاجری را پیاده‌سازی می‌کند: تنظیمات محیطی، FastAPI lifespan، PostgreSQL، SQLAlchemy، Alembic، حساب کاربری، نشست امن، عضویت tenant و API پروژه‌های tenant-scoped.
+این مخزن در حال توسعه است و هنوز محصول تجاری یا آماده استفاده عمومی در محیط production نیست. شاخه کاری فعلی، پایه SaaS چندمستاجری، احراز هویت نشست‌محور، مدیریت پروژه‌ها، داشبورد وب و زیرساخت اولیه تحلیل و تاریخچه SEO را در بر دارد.
 
-شاخه `feature/skill-workflow-registry` مرحله بعدی را اضافه می‌کند: یک registry معتبر و فقط‌خواندنی برای هفت گردش‌کار اولیه. همه این گردش‌کارها فعلاً planned و غیرقابل اجرا هستند. هیچ دستورالعمل upstream به‌صورت خودکار اجرا نمی‌شود.
+### قابلیت‌های پیاده‌سازی‌شده در این مرحله
 
-این پروژه هنوز محصول تجاری یا آماده استفاده عمومی در محیط production نیست. رابط کاربری SaaS، crawler امن، داده زنده کلمات کلیدی و رقبا، AI Gateway، اتصال سرویس‌های خارجی، billing، rate limiting، تأیید ایمیل، بازیابی رمز عبور، MFA، پایش و فرایند استقرار تولیدی در مراحل بعد قرار دارند.
+- **Backend:** FastAPI، تنظیمات محیطی، lifespan، SQLAlchemy 2.x، Alembic و PostgreSQL.
+- **Identity و tenancy:** ثبت‌نام و ورود، نشست‌های سمت سرور، کوکی امن، CSRF، عضویت workspace و کنترل نقش در سمت سرور.
+- **Project API:** ایجاد، مشاهده، ویرایش، حذف و فهرست پروژه‌ها با tenant scope.
+- **Web dashboard:** ورود و خروج، انتخاب workspace، فهرست پروژه‌ها و فرم ایجاد/ویرایش پروژه؛ رابط دارای متن فارسی/انگلیسی و چیدمان RTL/LTR است.
+- **SEO analyzer:** تحلیل قطعی HTML محدودشده و استخراج عنوان، توضیحات متا، canonical، H1، شمارش واژه و یافته‌های اولیه.
+- **Audit history:** مدل و migration ذخیره تاریخچه تحلیل SEO و API فقط‌خواندنی تاریخچه هر پروژه.
+- **Crawler security primitives:** اعتبارسنجی URL و DNS، رد آدرس‌های غیرعمومی، resolver با IP pinning، کنترل origin پروژه، محدودیت اندازه پاسخ و timeout، و بررسی مجدد redirectها.
+- **CI:** اجرای Ruff و pytest در GitHub Actions با PostgreSQL آزمایشی.
+
+### محدودیت‌های مهم
+
+- هنوز **هیچ endpoint عمومی برای شروع crawl یا دریافت HTML دلخواه وجود ندارد**.
+- transport فعلی فقط primitive امنیتی است؛ worker ایزوله، egress firewall مستقل، صف پایدار، robots.txt، quota و کنترل concurrency هنوز تکمیل نشده‌اند.
+- تاریخچه ممیزی قابل خواندن است، اما مسیر اجرایی تولید ممیزی از URL تا ذخیره گزارش هنوز آماده نیست.
+- داده زنده کلمات کلیدی و رقبا، اتصال Search Console/Analytics، AI Gateway، اتصال سرویس‌های تبلیغاتی، billing، MFA، تأیید ایمیل، بازیابی رمز عبور، پایش عملیاتی و استقرار production تکمیل نشده‌اند.
+- تا تکمیل worker ایزوله و کنترل خروجی شبکه، فعال‌سازی crawler عمومی مجاز نیست.
 
 ## فناوری‌ها
 
@@ -18,6 +33,7 @@
 - PostgreSQL و Psycopg 3
 - Argon2id برای هش رمز عبور
 - نشست‌های سمت سرور با کوکی HttpOnly
+- aiohttp برای transport محدودشده
 - Pytest، Ruff و GitHub Actions
 
 ## راه‌اندازی توسعه
@@ -56,7 +72,7 @@ uvicorn app.main:app --reload
 مستندات API: `http://127.0.0.1:8000/docs`  
 سلامت سرویس: `http://127.0.0.1:8000/health`
 
-در محیط production باید `AMI_APP_ENV=production` و یک `AMI_SECRET_KEY` تصادفی با حداقل ۳۲ کاراکتر تنظیم شود. کلید محرمانه را در مخزن Git قرار ندهید.
+در محیط production باید `AMI_APP_ENV=production` و یک `AMI_SECRET_KEY` تصادفی با حداقل ۳۲ کاراکتر تنظیم شود. کلید محرمانه را در مخزن Git قرار ندهید. این پروژه در حال حاضر production-ready نیست.
 
 ## اجرای بررسی‌ها
 
@@ -82,14 +98,16 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 | POST | `/api/v1/auth/login` | ورود |
 | GET | `/api/v1/auth/me` | حساب جاری |
 | POST | `/api/v1/auth/logout` | خروج |
-| GET | `/api/v1/auth/sessions` | نشست‌های حساب |
+| GET | `/api/v1/auth/sessions` | فهرست نشست‌های حساب |
+| DELETE | `/api/v1/auth/sessions/{session_id}` | لغو یک نشست متعلق به حساب |
 | GET/POST | `/api/v1/tenants` | فهرست و ایجاد workspace |
 | GET/POST | `/api/v1/projects` | فهرست و ایجاد پروژه در tenant جاری |
-| GET/PATCH/DELETE | `/api/v1/projects/{id}` | مشاهده، ویرایش و حذف پروژه |
+| GET/PATCH/DELETE | `/api/v1/projects/{project_id}` | مشاهده، ویرایش و حذف پروژه |
+| GET | `/api/v1/projects/{project_id}/audits` | تاریخچه ذخیره‌شده ممیزی SEO پروژه |
 | GET | `/api/v1/workflows` | فهرست گردش‌کارهای ثبت‌شده (فقط‌خواندنی) |
 | GET | `/api/v1/workflows/{slug}` | جزئیات یک گردش‌کار |
 
-گردش‌کارهای registry هنوز اجرا نمی‌شوند و هیچ endpoint برای اجرای workflow وجود ندارد.
+تاریخچه ممیزی فقط سوابق ذخیره‌شده را برمی‌گرداند؛ این endpoint خودش crawl یا تحلیل جدید اجرا نمی‌کند. گردش‌کارهای registry نیز هنوز اجرا نمی‌شوند و endpoint اجرای workflow وجود ندارد.
 
 مسیرهای قدیمی `/api/projects` موقتاً برای سازگاری باقی مانده‌اند، اما عمومی نیستند و همان احراز هویت، CSRF و tenant scope را اعمال می‌کنند. برای توسعه جدید از `/api/v1/projects` استفاده کنید.
 
@@ -101,6 +119,7 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 - Migration پروژه‌های قدیمی SQLite/legacy را خودکار به tenant نسبت نمی‌دهد. پیش از مهاجرت داده‌های قدیمی باید نگاشت مالک و tenant به‌صورت صریح تعریف شود.
 - downgrade در صورت وجود پروژه‌های tenant-scoped متوقف می‌شود تا داده‌ها حذف یا بازنویسی نشوند.
 - محتوای مهارت‌ها، صفحات crawl شده و پاسخ providerها داده غیرقابل اعتماد هستند؛ هیچ‌کدام مجوز اجرای عملیات خارجی ایجاد نمی‌کنند.
+- اعتبارسنجی برنامه‌ای URL جایگزین محدودیت مستقل شبکه نیست؛ crawler عمومی تا استقرار worker ایزوله و egress controls فعال نخواهد شد.
 
 ## مستندات
 
@@ -112,6 +131,8 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 - [نقشه راه پیاده‌سازی](docs/IMPLEMENTATION_ROADMAP.md)
 - [راهبرد تست](docs/TEST_STRATEGY.md)
 - [راهنمای استقرار](docs/DEPLOYMENT_GUIDE.md)
+- [طراحی crawler امن](docs/SECURE_CRAWLER_DESIGN.md)
+- [برنامه اجرای امن crawler و معیارهای انتشار](docs/CRAWL_EXECUTION_PLAN.md)
 - [ممیزی پروژه](docs/PROJECT_AUDIT.md)
 
 ## منبع مهارت‌ها و مجوز

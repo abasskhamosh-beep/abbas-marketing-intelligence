@@ -31,6 +31,14 @@ class ValidatedTarget:
 
 Resolver = Callable[[str, int], tuple[str, ...]]
 _DOMAIN_LABEL = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+_NAT64_PREFIXES = (
+    ipaddress.ip_network("64:ff9b::/96"),
+    ipaddress.ip_network("64:ff9b:1::/48"),
+)
+_IPV6_TRANSITION_PREFIXES = (
+    ipaddress.ip_network("2002::/16"),  # 6to4 embeds an IPv4 destination.
+    ipaddress.ip_network("2001::/32"),  # Teredo embeds an IPv4 destination.
+)
 
 
 def _system_resolver(hostname: str, port: int) -> tuple[str, ...]:
@@ -47,7 +55,7 @@ def _system_resolver(hostname: str, port: int) -> tuple[str, ...]:
 
 
 def _normalize_hostname(hostname: str) -> str:
-    if not hostname or hostname.endswith(".") and hostname == ".":
+    if not hostname:
         raise URLPolicyError("A valid hostname is required.")
     if "%" in hostname:
         raise URLPolicyError("Scoped IP addresses are not allowed.")
@@ -65,6 +73,29 @@ def _normalize_hostname(hostname: str) -> str:
     if any(not _DOMAIN_LABEL.fullmatch(label) for label in labels):
         raise URLPolicyError("Target hostname is invalid.")
     return normalized
+
+
+def _validate_public_address(address: str) -> str:
+    try:
+        parsed = ipaddress.ip_address(address.split("%", 1)[0])
+    except ValueError as exc:
+        raise URLPolicyError("Resolver returned an invalid IP address.") from exc
+
+    # Do not permit alternate IPv6 forms that can tunnel to an IPv4 destination.
+    if isinstance(parsed, ipaddress.IPv6Address):
+        if parsed.ipv4_mapped is not None:
+            raise URLPolicyError("IPv4-mapped IPv6 destinations are blocked.")
+        if any(parsed in prefix for prefix in _NAT64_PREFIXES):
+            raise URLPolicyError("NAT64 transition destinations are blocked.")
+        if any(parsed in prefix for prefix in _IPV6_TRANSITION_PREFIXES):
+            raise URLPolicyError("IPv6 transition destinations are blocked.")
+
+    # is_global alone is insufficient for multicast on some Python versions.
+    if parsed.is_multicast or parsed.is_unspecified or parsed.is_reserved:
+        raise URLPolicyError("Multicast, unspecified, and reserved IPs are blocked.")
+    if not parsed.is_global:
+        raise URLPolicyError("Private, local, reserved, and non-public IPs are blocked.")
+    return str(parsed)
 
 
 def validate_target(url: str, resolver: Resolver = _system_resolver) -> ValidatedTarget:
@@ -113,13 +144,7 @@ def validate_target(url: str, resolver: Resolver = _system_resolver) -> Validate
 
     normalized_addresses: list[str] = []
     for address in addresses:
-        try:
-            parsed_address = ipaddress.ip_address(address.split("%", 1)[0])
-        except ValueError as exc:
-            raise URLPolicyError("Resolver returned an invalid IP address.") from exc
-        if not parsed_address.is_global:
-            raise URLPolicyError("Private, local, reserved, and non-public IPs are blocked.")
-        normalized = str(parsed_address)
+        normalized = _validate_public_address(address)
         if normalized not in normalized_addresses:
             normalized_addresses.append(normalized)
 

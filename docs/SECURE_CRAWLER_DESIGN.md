@@ -19,7 +19,7 @@ The crawler is an outbound network client exposed indirectly to tenant-supplied 
 - Allow only HTTP and HTTPS; allow only matching ports 80 and 443.
 - Reject credentials, fragments, malformed authorities, control characters, backslashes, single-label/intranet hostnames and scoped IP literals.
 - Normalize IDNs before DNS resolution.
-- Resolve all A/AAAA answers and reject the target if any answer is non-global (private, loopback, link-local, multicast, reserved, unspecified, documentation, or otherwise non-public).
+- Resolve all A/AAAA answers and reject the target if any answer is non-global (private, loopback, link-local, multicast, reserved, unspecified, documentation, or otherwise non-public). Explicitly reject IPv4-mapped IPv6, NAT64, 6to4 and Teredo transition addresses so embedded IPv4 destinations cannot bypass the address policy.
 - Connect only to one of the exact validated IP addresses. Preserve the original Host header and TLS SNI. Do not allow the HTTP library to resolve the hostname again.
 - Revalidate every redirect destination from scratch; cap redirects (recommended default: 5) and detect loops.
 - Disable automatic redirects, environment proxy inheritance, cookies, authentication forwarding, and HTTP/2 connection coalescing unless separately proven safe.
@@ -27,7 +27,17 @@ The crawler is an outbound network client exposed indirectly to tenant-supplied 
 - Revalidate each discovered link before enqueueing it. Never fetch arbitrary href, canonical, sitemap, or robots targets without policy checks.
 - Never expose raw internal resolver errors, credentials, or response bodies in logs.
 
-The app/crawler/url_policy.py module validates URL shape, resolves DNS, screens all public-IP answers, and returns the approved address set. app/crawler/transport.py adds a custom aiohttp resolver that pins each hostname to those approved addresses, disables automatic redirects and environment proxy inheritance, revalidates each redirect with a fresh connector, rejects compressed/non-HTML responses, and enforces byte and timeout ceilings. This is still only a transport primitive: no isolated worker, independent egress firewall, crawl queue, persistence, robots policy, authorization, or public crawl API exists. Do not treat it as a production-ready crawler or expose it directly to untrusted users.
+The app/crawler/url_policy.py module validates URL shape, resolves DNS, screens all public-IP answers, and returns the approved address set. app/crawler/transport.py adds a custom aiohttp resolver that pins each hostname to those approved addresses, disables automatic redirects and environment proxy inheritance, revalidates each redirect with a fresh connector, optionally enforces the registered project's exact origin before DNS resolution on every hop, rejects compressed/non-HTML responses, and enforces byte and timeout ceilings. It now also accepts an optional registered-project origin and rejects an initial URL or any redirect outside that exact normalized scheme/host/port origin before resolving DNS for that hop. This is still only a transport primitive: no isolated worker, independent egress firewall, crawl queue, persistence, robots policy, authorization, or public crawl API exists. Do not treat it as a production-ready crawler or expose it directly to untrusted users.
+
+## Persisted audit history (implemented foundation)
+
+Completed analyzer results can now be stored in `seo_audit_runs`, linked to the tenant, project, and user that produced the run. The migration is `0004_seo_audit_runs`. The read-only endpoint `GET /api/v1/projects/{project_id}/audits?limit=20` returns the latest records for a project after checking the caller's tenant membership. The persistence service rejects results whose source URL origin differs from the registered project's origin.
+
+This is a persistence and history slice, not a crawl execution system. No public endpoint currently starts a crawl or accepts arbitrary HTML. A trusted isolated worker must call the analysis and persistence services only after the SSRF-safe transport, outbound egress restrictions, robots policy, and queue/tenant quotas are in place.
+
+## Deterministic SEO analysis (implemented foundation)
+
+The pure `app/crawler/seo_analyzer.py` module analyzes a caller-supplied HTML document up to 1 MiB and returns structured metadata plus findings with rule IDs, severity, evidence and remediation. The first rules cover missing/short/long title and meta description, missing/multiple H1, missing/invalid canonical, and an observed `noindex` directive. It does not fetch URLs, execute JavaScript, persist reports, or claim a full technical SEO audit. It must only receive bounded HTML obtained through the isolated crawler path described above.
 
 ## Crawl controls
 

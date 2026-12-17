@@ -1,7 +1,9 @@
 """HTTP API for the Abbas Marketing Intelligence foundation."""
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.projects import legacy_router as legacy_projects_router
@@ -72,3 +74,7 @@ def skill_detail(slug: str) -> dict:
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="Skill not found.")
     return skill
+
+
+WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+app.mount("/", StaticFiles(directory=WEB_ROOT, html=True), name="web")
