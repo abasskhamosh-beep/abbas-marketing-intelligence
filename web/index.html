@@ -119,7 +119,7 @@
             <label class="search-box"><span aria-hidden="true">⌕</span><input id="project-search" type="search" placeholder="جست‌وجوی پروژه..." data-placeholder="searchProjects" aria-label="جست‌وجوی پروژه‌ها"></label>
             <div class="project-table-wrap">
               <table class="project-table">
-                <thead><tr><th data-i18n="projectName">نام پروژه</th><th data-i18n="projectWebsite">وب‌سایت</th><th data-i18n="createdAt">تاریخ ایجاد</th></tr></thead>
+                <thead><tr><th data-i18n="projectName">نام پروژه</th><th data-i18n="projectWebsite">وب‌سایت</th><th data-i18n="createdAt">تاریخ ایجاد</th><th data-i18n="projectActions">عملیات</th></tr></thead>
                 <tbody id="project-rows"></tbody>
               </table>
               <p id="project-loading" class="empty-state" data-i18n="loadingProjects">در حال بارگذاری پروژه‌ها...</p>
@@ -141,6 +141,26 @@
             <article class="workflow-card"><span class="workflow-icon green">⌗</span><div><h3>Schema</h3><p data-i18n="schemaDesc">بررسی داده‌های ساختاریافته</p></div><span class="planned" data-i18n="planned">برنامه‌ریزی‌شده</span></article>
           </div>
         </section>
+
+        <dialog class="project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+          <form id="project-form" action="/api/v1/projects" method="post">
+            <div class="project-dialog-heading">
+              <div><p class="eyebrow">PROJECT MANAGEMENT</p><h2 id="project-dialog-title" data-i18n="createProjectTitle">ثبت پروژه جدید</h2></div>
+              <button class="icon-button" id="project-close" type="button" aria-label="بستن پنجره">×</button>
+            </div>
+            <label class="project-field" for="project-name"><span data-i18n="projectNameLabel">نام پروژه</span>
+              <input id="project-name" name="name" type="text" minlength="2" maxlength="100" autocomplete="off" required autofocus>
+            </label>
+            <label class="project-field" for="project-website"><span data-i18n="projectWebsiteLabel">آدرس وب‌سایت</span>
+              <input id="project-website" name="website_url" type="url" maxlength="2048" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="https://example.com" required>
+            </label>
+            <p class="project-form-error" id="project-form-error" role="alert" aria-live="polite" hidden></p>
+            <div class="project-dialog-actions">
+              <button class="secondary-button" id="project-cancel" type="button" data-i18n="cancel">انصراف</button>
+              <button class="primary-button" id="project-save" type="submit" data-i18n="saveProject">ذخیره پروژه</button>
+            </div>
+          </form>
+        </dialog>
         <footer class="page-footer"><span>© 2026 Abbas Marketing Intelligence</span><span data-i18n="footer">ساخته‌شده برای تحلیل دقیق‌تر، نه وعده‌های غیرواقعی.</span></footer>
       </main>
     </div>
