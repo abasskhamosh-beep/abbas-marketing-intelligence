@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import CrawlJob, Membership, User
@@ -128,3 +128,194 @@ def cancel_pending_crawl_job(
     job.lease_expires_at = None
     db.flush()
     return True
+
+
+
+def _lifecycle_now(now: datetime | None) -> datetime:
+    value = now or datetime.now(UTC)
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Crawl lifecycle timestamps must be timezone-aware.")
+    return value.astimezone(UTC)
+
+
+def _validate_worker(worker_id: str, lease_seconds: int) -> str:
+    if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id.strip()) > 128:
+        raise ValueError("Crawl worker identity must contain 1 to 128 characters.")
+    if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 1 <= lease_seconds <= 3600:
+        raise ValueError("Crawl lease duration must be between 1 and 3600 seconds.")
+    return worker_id.strip()
+
+
+def _refresh_job(db: Session, job_id: UUID) -> CrawlJob | None:
+    db.expire_all()
+    return db.get(CrawlJob, job_id)
+
+
+def claim_crawl_job(
+    db: Session,
+    job_id: UUID,
+    worker_id: str,
+    lease_seconds: int = 60,
+    now: datetime | None = None,
+) -> CrawlJob | None:
+    """Atomically claim one pending job by opaque ID; no queue or network work occurs."""
+    owner = _validate_worker(worker_id, lease_seconds)
+    instant = _lifecycle_now(now)
+    result = db.execute(
+        update(CrawlJob)
+        .where(
+            CrawlJob.id == job_id,
+            CrawlJob.status == "pending",
+            CrawlJob.attempt_count < CrawlJob.max_attempts,
+        )
+        .values(
+            status="running",
+            attempt_count=CrawlJob.attempt_count + 1,
+            lease_owner=owner,
+            lease_expires_at=instant + timedelta(seconds=lease_seconds),
+            started_at=func.coalesce(CrawlJob.started_at, instant),
+            completed_at=None,
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        return None
+    return _refresh_job(db, job_id)
+
+
+def renew_crawl_job_lease(
+    db: Session,
+    job_id: UUID,
+    worker_id: str,
+    lease_seconds: int = 60,
+    now: datetime | None = None,
+) -> bool:
+    """Renew only the current worker's still-live lease using compare-and-set."""
+    owner = _validate_worker(worker_id, lease_seconds)
+    instant = _lifecycle_now(now)
+    result = db.execute(
+        update(CrawlJob)
+        .where(
+            CrawlJob.id == job_id,
+            CrawlJob.status == "running",
+            CrawlJob.lease_owner == owner,
+            CrawlJob.lease_expires_at > instant,
+        )
+        .values(
+            lease_expires_at=instant + timedelta(seconds=lease_seconds),
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1
+
+
+def complete_crawl_job(
+    db: Session,
+    job_id: UUID,
+    worker_id: str,
+    now: datetime | None = None,
+) -> bool:
+    """Mark success only while the caller owns an unexpired lease."""
+    owner = _validate_worker(worker_id, 60)
+    instant = _lifecycle_now(now)
+    result = db.execute(
+        update(CrawlJob)
+        .where(
+            CrawlJob.id == job_id,
+            CrawlJob.status == "running",
+            CrawlJob.lease_owner == owner,
+            CrawlJob.lease_expires_at > instant,
+        )
+        .values(
+            status="succeeded",
+            completed_at=instant,
+            lease_owner=None,
+            lease_expires_at=None,
+            error_code=None,
+            error_message=None,
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1
+
+
+def fail_crawl_job(
+    db: Session,
+    job_id: UUID,
+    worker_id: str,
+    error_code: str,
+    error_message: str | None = None,
+    now: datetime | None = None,
+) -> bool:
+    """Record a bounded failure and retry pending jobs until max_attempts is reached."""
+    owner = _validate_worker(worker_id, 60)
+    instant = _lifecycle_now(now)
+    if (
+        not isinstance(error_code, str)
+        or not error_code.strip()
+        or len(error_code.strip()) > 64
+        or any(not (char.isalnum() or char in "_-.") for char in error_code.strip())
+    ):
+        raise ValueError("Crawl error code must be 1 to 64 safe identifier characters.")
+    if error_message is not None and (
+        not isinstance(error_message, str) or len(error_message) > 2000
+    ):
+        raise ValueError("Crawl error message must not exceed 2000 characters.")
+    safe_message = (
+        "".join(char for char in error_message if char in "\\n\\t" or ord(char) >= 32)
+        if error_message is not None
+        else None
+    )
+    retry = CrawlJob.attempt_count < CrawlJob.max_attempts
+    result = db.execute(
+        update(CrawlJob)
+        .where(
+            CrawlJob.id == job_id,
+            CrawlJob.status == "running",
+            CrawlJob.lease_owner == owner,
+            CrawlJob.lease_expires_at > instant,
+        )
+        .values(
+            status=case((retry, "pending"), else_="failed"),
+            completed_at=case((retry, None), else_=instant),
+            lease_owner=None,
+            lease_expires_at=None,
+            error_code=error_code.strip(),
+            error_message=safe_message,
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1
+
+
+def recover_expired_crawl_job(
+    db: Session,
+    job_id: UUID,
+    now: datetime | None = None,
+) -> bool:
+    """Requeue an expired lease, or fail it when its bounded attempts are exhausted."""
+    instant = _lifecycle_now(now)
+    retry = CrawlJob.attempt_count < CrawlJob.max_attempts
+    result = db.execute(
+        update(CrawlJob)
+        .where(
+            CrawlJob.id == job_id,
+            CrawlJob.status == "running",
+            CrawlJob.lease_expires_at <= instant,
+        )
+        .values(
+            status=case((retry, "pending"), else_="failed"),
+            completed_at=case((retry, None), else_=instant),
+            lease_owner=None,
+            lease_expires_at=None,
+            error_code="lease_expired",
+            error_message="Worker lease expired before completion.",
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1
