@@ -4,7 +4,7 @@ import pytest
 
 from app.core.config import Settings
 from app.db.base import Base
-from app.db.models import Project
+from app.db.models import Project, Tenant, User
 from app.db.session import (
     create_database_engine,
     create_session_factory,
@@ -16,7 +16,13 @@ from app.db.session import (
 def test_project_model_is_registered_with_expected_columns():
     assert "projects" in Base.metadata.tables
     assert set(Base.metadata.tables["projects"].columns.keys()) == {
-        "id", "name", "website_url", "created_at"
+        "id",
+        "tenant_id",
+        "created_by",
+        "name",
+        "website_url",
+        "created_at",
+        "updated_at",
     }
 
 
@@ -25,8 +31,19 @@ def test_session_scope_commits_and_rolls_back(tmp_path):
     Base.metadata.create_all(engine)
     factory = create_session_factory(engine)
 
+    user = User(email="session-test@example.com", password_hash="test-hash")
+    tenant = Tenant(name="Session test workspace")
     with session_scope(factory) as session:
-        session.add(Project(name="Committed", website_url="https://committed.example"))
+        session.add_all([user, tenant])
+        session.flush()
+        session.add(
+            Project(
+                tenant_id=tenant.id,
+                created_by=user.id,
+                name="Committed",
+                website_url="https://committed.example",
+            )
+        )
 
     with factory() as session:
         committed = session.scalar(
@@ -36,7 +53,14 @@ def test_session_scope_commits_and_rolls_back(tmp_path):
 
     with pytest.raises(RuntimeError, match="force rollback"):
         with session_scope(factory) as session:
-            session.add(Project(name="Rolled back", website_url="https://rollback.example"))
+            session.add(
+                Project(
+                    tenant_id=tenant.id,
+                    created_by=user.id,
+                    name="Rolled back",
+                    website_url="https://rollback.example",
+                )
+            )
             raise RuntimeError("force rollback")
 
     with factory() as session:
