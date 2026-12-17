@@ -1,7 +1,7 @@
 """Bounded HTTP transport for the future isolated SEO crawler.
 
 This transport pins each hostname to the exact IPs approved by url_policy.py.
-It is a library primitive only: callers must run it in a separately isolated
+This is a library primitive only: callers must run it in a separately isolated
 worker with independent outbound network restrictions before enabling crawling.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ import ipaddress
 import socket
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import aiohttp
 
@@ -84,6 +84,28 @@ def _make_connector(target: ValidatedTarget) -> aiohttp.TCPConnector:
     )
 
 
+def _origin_key(url: str) -> tuple[str, str, int]:
+    """Return a normalized HTTP(S) origin, rejecting ambiguous authorities."""
+    try:
+        parsed = urlsplit(url)
+        scheme = parsed.scheme.lower()
+        raw_host = parsed.hostname
+        if (
+            scheme not in {"http", "https"}
+            or not parsed.netloc
+            or raw_host is None
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.fragment
+        ):
+            raise ValueError
+        host = raw_host.encode("idna").decode("ascii").lower()
+        port = parsed.port or (443 if scheme == "https" else 80)
+    except (UnicodeError, ValueError) as exc:
+        raise CrawlerFetchError("A valid HTTP(S) origin is required.") from exc
+    return scheme, host, port
+
+
 async def fetch_url(
     url: str,
     *,
@@ -92,12 +114,14 @@ async def fetch_url(
     total_timeout: float = 10.0,
     connect_timeout: float = 3.0,
     resolver: Resolver | None = None,
+    allowed_origin: str | None = None,
 ) -> FetchResult:
-    """Fetch one HTML response with DNS pinning, redirect revalidation and byte caps.
+    """Fetch bounded HTML, optionally constraining every hop to one project origin.
 
-    Compression is rejected rather than transparently decompressed, preventing
-    decompression bombs. Every redirect gets a fresh validation, resolver and
-    connector; automatic redirects and environment proxy inheritance are off.
+    Compression is rejected rather than transparently decompressed. Every redirect
+    gets a fresh validation, resolver and connector; automatic redirects and
+    environment proxy inheritance are off. When allowed_origin is set, every
+    requested hop is checked against it before DNS resolution or network access.
     """
     if max_bytes < 1 or max_bytes > 2 * 1024 * 1024:
         raise ValueError("max_bytes must be between 1 byte and 2 MiB.")
@@ -108,6 +132,7 @@ async def fetch_url(
     if connect_timeout <= 0 or connect_timeout > 3.0:
         raise ValueError("connect_timeout must be between 0 and 3 seconds.")
 
+    permitted_origin = _origin_key(allowed_origin) if allowed_origin is not None else None
     current_url = url
     requested_url = url
     seen: set[str] = set()
@@ -120,6 +145,10 @@ async def fetch_url(
     )
 
     for hop in range(max_redirects + 1):
+        # Enforce project scope before DNS resolution, including on redirects.
+        if permitted_origin is not None and _origin_key(current_url) != permitted_origin:
+            raise CrawlerFetchError("The target or redirect is outside the registered project origin.")
+
         # System DNS resolution is synchronous; do not block the worker event loop.
         if resolver is None:
             target = await asyncio.to_thread(validate_target, current_url)
@@ -197,4 +226,3 @@ async def fetch_url(
             await connector.close()
 
     raise CrawlerFetchError("Redirect limit exceeded.")
-
