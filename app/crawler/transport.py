@@ -120,11 +120,13 @@ async def fetch_url(
     )
 
     for hop in range(max_redirects + 1):
-        target = (
-            validate_target(current_url)
-            if resolver is None
-            else validate_target(current_url, resolver=resolver)
-        )
+        # System DNS resolution is synchronous; do not block the worker event loop.
+        if resolver is None:
+            target = await asyncio.to_thread(validate_target, current_url)
+        else:
+            target = await asyncio.to_thread(
+                validate_target, current_url, resolver=resolver
+            )
         if target.url in seen:
             raise CrawlerFetchError("Redirect loop detected.")
         seen.add(target.url)
