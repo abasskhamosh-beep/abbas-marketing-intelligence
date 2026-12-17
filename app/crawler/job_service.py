@@ -271,7 +271,7 @@ def fail_crawl_job(
     ):
         raise ValueError("Crawl error message must not exceed 2000 characters.")
     safe_message = (
-        "".join(char for char in error_message if char in "\\n\\t" or ord(char) >= 32)
+        "".join(char for char in error_message if char in "\n\t" or ord(char) >= 32)
         if error_message is not None
         else None
     )
