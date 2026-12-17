@@ -2,7 +2,6 @@
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
