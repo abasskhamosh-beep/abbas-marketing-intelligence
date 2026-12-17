@@ -67,13 +67,14 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Decision to confirm before coding:** Recommended first release is first-party email/password auth with Argon2id hashing and revocable server-side sessions in Secure, HttpOnly cookies plus CSRF protection. External OIDC can follow. Do not store browser bearer tokens in localStorage.
 
-- [ ] Write signup/login/logout/session-revocation and membership tests.
-- [ ] Write negative tests for anonymous, revoked and wrong-role requests.
-- [ ] Implement identity/tenant models and Alembic migrations.
-- [ ] Implement authentication/session services and cookie/CSRF handling.
-- [ ] Implement tenant membership resolution and role checks.
-- [ ] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
-- [ ] Commit: feat: add tenant identity and membership authorization.
+- [x] Write signup/login/logout/session-revocation and membership tests.
+- [x] Write negative tests for anonymous, revoked and wrong-role requests.
+- [x] Implement identity/tenant models and Alembic migrations.
+- [x] Implement authentication/session services and cookie/CSRF handling.
+- [x] Implement tenant membership resolution and role checks.
+- [x] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
+- [x] Commit: feat: add tenant identity and membership authorization.
+- Verification: GitHub Actions run #84 on exact branch head `6abddd7` succeeded; 37 tests passed, including authentication, CSRF, session revocation/expiry, tenant membership and role-denial tests.
 
 ### Task 4: Tenant-scoped projects and API versioning
 
