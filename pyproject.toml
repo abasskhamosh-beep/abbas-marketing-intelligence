@@ -16,13 +16,14 @@ dependencies = [
   "psycopg[binary]>=3.2,<4.0",
   "pwdlib[argon2]>=0.2.1,<1.0",
   "email-validator>=2.2,<3.0",
+  "aiohttp>=3.11,<4.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "httpx>=0.27", "ruff==0.17.7"]
 
 [tool.setuptools]
-packages = ["app", "app.core", "app.db", "app.db.models", "app.identity", "app.tenancy", "app.api", "app.api.v1", "app.projects", "app.workflows"]
+packages = ["app", "app.core", "app.db", "app.db.models", "app.identity", "app.tenancy", "app.api", "app.api.v1", "app.projects", "app.workflows", "app.crawler"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
