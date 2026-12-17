@@ -208,7 +208,10 @@ def renew_crawl_job_lease(
         )
         .execution_options(synchronize_session=False)
     )
-    return result.rowcount == 1
+    if result.rowcount == 1:
+        db.expire_all()
+        return True
+    return False
 
 
 def complete_crawl_job(
@@ -239,7 +242,10 @@ def complete_crawl_job(
         )
         .execution_options(synchronize_session=False)
     )
-    return result.rowcount == 1
+    if result.rowcount == 1:
+        db.expire_all()
+        return True
+    return False
 
 
 def fail_crawl_job(
@@ -289,7 +295,10 @@ def fail_crawl_job(
         )
         .execution_options(synchronize_session=False)
     )
-    return result.rowcount == 1
+    if result.rowcount == 1:
+        db.expire_all()
+        return True
+    return False
 
 
 def recover_expired_crawl_job(
@@ -318,4 +327,7 @@ def recover_expired_crawl_job(
         )
         .execution_options(synchronize_session=False)
     )
-    return result.rowcount == 1
+    if result.rowcount == 1:
+        db.expire_all()
+        return True
+    return False
