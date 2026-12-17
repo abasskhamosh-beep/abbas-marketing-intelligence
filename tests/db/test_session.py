@@ -49,6 +49,11 @@ def test_session_scope_commits_and_rolls_back(tmp_path):
 
 
 def test_local_database_url_uses_configured_sqlite_path(tmp_path):
-    settings = Settings(_env_file=None, app_env="testing", db_path=tmp_path / "local.sqlite3")
+    settings = Settings(
+        _env_file=None,
+        app_env="testing",
+        db_path=tmp_path / "local.sqlite3",
+        database_url=None,
+    )
 
     assert get_database_url(settings) == f"sqlite:///{(tmp_path / 'local.sqlite3').as_posix()}"
