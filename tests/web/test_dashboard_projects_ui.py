@@ -22,8 +22,7 @@ def test_project_dialog_has_native_accessible_create_and_edit_form() -> None:
 def test_dashboard_supports_project_create_update_and_delete_api_calls() -> None:
     script = (WEB_ROOT / "app.js").read_text(encoding="utf-8")
 
-    assert 'method: "POST"' in script
-    assert 'method: "PATCH"' in script
+    assert 'projectId ? "PATCH" : "POST"' in script
     assert 'method: "DELETE"' in script
     assert '"/api/v1/projects"' in script
     assert "project.id" in script
