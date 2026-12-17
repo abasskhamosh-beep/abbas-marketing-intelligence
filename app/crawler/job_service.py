@@ -16,6 +16,9 @@ from app.projects.service import get_project
 
 def _origin(url: str) -> tuple[str, str, int]:
     """Return a normalized HTTP(S) origin, rejecting ambiguous URL forms."""
+    if not isinstance(url, str):
+        raise ValueError("Crawl URL must have a valid HTTP(S) origin.")
+
     try:
         parsed = urlsplit(url)
         scheme = parsed.scheme.lower()
@@ -49,7 +52,11 @@ def enqueue_crawl_job(
     """Persist one pending job for a member and a URL on their project's origin."""
     if membership.user_id != user.id:
         raise ValueError("Crawl requester must belong to the selected tenant membership.")
-    if not 1 <= max_attempts <= 10:
+    if (
+        isinstance(max_attempts, bool)
+        or not isinstance(max_attempts, int)
+        or not 1 <= max_attempts <= 10
+    ):
         raise ValueError("Crawl max_attempts must be between 1 and 10.")
 
     project = get_project(db, membership, project_id)
@@ -112,22 +119,26 @@ def cancel_pending_crawl_job(
 ) -> bool:
     """Cancel a pending job; running or terminal jobs are left unchanged."""
     get_project(db, membership, project_id)
-    job = db.scalar(
-        select(CrawlJob).where(
+    instant = datetime.now(UTC)
+    result = db.execute(
+        update(CrawlJob)
+        .where(
             CrawlJob.id == job_id,
             CrawlJob.tenant_id == membership.tenant_id,
             CrawlJob.project_id == project_id,
+            CrawlJob.status == "pending",
         )
+        .values(
+            status="cancelled",
+            completed_at=instant,
+            lease_owner=None,
+            lease_expires_at=None,
+            updated_at=instant,
+        )
+        .execution_options(synchronize_session=False)
     )
-    if job is None or job.status != "pending":
-        return False
-
-    job.status = "cancelled"
-    job.completed_at = datetime.now(UTC)
-    job.lease_owner = None
-    job.lease_expires_at = None
-    db.flush()
-    return True
+    db.expire_all()
+    return result.rowcount == 1
 
 
 
@@ -149,6 +160,16 @@ def _validate_worker(worker_id: str, lease_seconds: int) -> str:
 def _refresh_job(db: Session, job_id: UUID) -> CrawlJob | None:
     db.expire_all()
     return db.get(CrawlJob, job_id)
+
+
+def _validate_attempt_count(attempt_count: int) -> int:
+    if (
+        isinstance(attempt_count, bool)
+        or not isinstance(attempt_count, int)
+        or attempt_count < 1
+    ):
+        raise ValueError("Crawl lease attempt_count must be a positive integer.")
+    return attempt_count
 
 
 def claim_crawl_job(
@@ -188,11 +209,13 @@ def renew_crawl_job_lease(
     db: Session,
     job_id: UUID,
     worker_id: str,
+    attempt_count: int,
     lease_seconds: int = 60,
     now: datetime | None = None,
 ) -> bool:
-    """Renew only the current worker's still-live lease using compare-and-set."""
+    """Renew only the current worker's live lease and matching attempt generation."""
     owner = _validate_worker(worker_id, lease_seconds)
+    generation = _validate_attempt_count(attempt_count)
     instant = _lifecycle_now(now)
     result = db.execute(
         update(CrawlJob)
@@ -200,6 +223,7 @@ def renew_crawl_job_lease(
             CrawlJob.id == job_id,
             CrawlJob.status == "running",
             CrawlJob.lease_owner == owner,
+            CrawlJob.attempt_count == generation,
             CrawlJob.lease_expires_at > instant,
         )
         .values(
@@ -218,10 +242,12 @@ def complete_crawl_job(
     db: Session,
     job_id: UUID,
     worker_id: str,
+    attempt_count: int,
     now: datetime | None = None,
 ) -> bool:
-    """Mark success only while the caller owns an unexpired lease."""
+    """Mark success only for the owner of this unexpired lease generation."""
     owner = _validate_worker(worker_id, 60)
+    generation = _validate_attempt_count(attempt_count)
     instant = _lifecycle_now(now)
     result = db.execute(
         update(CrawlJob)
@@ -229,6 +255,7 @@ def complete_crawl_job(
             CrawlJob.id == job_id,
             CrawlJob.status == "running",
             CrawlJob.lease_owner == owner,
+            CrawlJob.attempt_count == generation,
             CrawlJob.lease_expires_at > instant,
         )
         .values(
@@ -252,12 +279,14 @@ def fail_crawl_job(
     db: Session,
     job_id: UUID,
     worker_id: str,
+    attempt_count: int,
     error_code: str,
     error_message: str | None = None,
     now: datetime | None = None,
 ) -> bool:
-    """Record a bounded failure and retry pending jobs until max_attempts is reached."""
+    """Record a bounded failure only for the matching live lease generation."""
     owner = _validate_worker(worker_id, 60)
+    generation = _validate_attempt_count(attempt_count)
     instant = _lifecycle_now(now)
     if (
         not isinstance(error_code, str)
@@ -282,6 +311,7 @@ def fail_crawl_job(
             CrawlJob.id == job_id,
             CrawlJob.status == "running",
             CrawlJob.lease_owner == owner,
+            CrawlJob.attempt_count == generation,
             CrawlJob.lease_expires_at > instant,
         )
         .values(
