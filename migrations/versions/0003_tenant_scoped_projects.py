@@ -80,16 +80,12 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     bind = op.get_bind()
-    duplicate_url = bind.execute(
-        sa.text(
-            "SELECT website_url FROM projects GROUP BY website_url "
-            "HAVING COUNT(*) > 1 LIMIT 1"
-        )
-    ).first()
-    if duplicate_url is not None:
+    existing = bind.execute(sa.text("SELECT COUNT(*) FROM projects")).scalar_one()
+    if existing:
         raise RuntimeError(
-            "Cannot downgrade projects: duplicate website URLs exist across tenants; "
-            "global URL uniqueness cannot be restored without an explicit resolution."
+            "Cannot downgrade tenant-scoped projects while project rows exist; "
+            "export or explicitly migrate those records before retrying. "
+            "No project data has been changed."
         )
 
     op.drop_index("ix_projects_tenant_created_at", table_name="projects")
