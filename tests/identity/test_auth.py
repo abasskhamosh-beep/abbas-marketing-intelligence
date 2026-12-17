@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
-from uuid import UUID
 
 from pwdlib import PasswordHash
 from sqlalchemy import select
