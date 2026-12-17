@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+WEB_ROOT = Path(__file__).resolve().parents[2] / "web"
 
 
 def test_api_serves_dashboard_and_assets_from_same_origin(auth_env):
