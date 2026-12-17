@@ -1,26 +1,19 @@
 """HTTP API for the Abbas Marketing Intelligence MVP foundation."""
 from __future__ import annotations
 
-import os
 import re
 import sqlite3
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from app.core.config import get_settings
 from app.skills_catalog import get_skill, list_skills, load_catalog
 
-APP_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv("AMI_DB_PATH", APP_DIR.parent / "data" / "ami.sqlite3"))
-
-app = FastAPI(
-    title="Abbas Marketing Intelligence API",
-    description="MVP foundation for SEO and marketing intelligence workflows.",
-    version="0.2.0",
-)
+DB_PATH: Path = get_settings().db_path
 
 
 def get_connection() -> sqlite3.Connection:
@@ -45,9 +38,19 @@ def initialize_database() -> None:
         connection.commit()
 
 
-@app.on_event("startup")
-def on_startup() -> None:
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Initialize application resources before serving requests."""
     initialize_database()
+    yield
+
+
+app = FastAPI(
+    title="Abbas Marketing Intelligence API",
+    description="MVP foundation for SEO and marketing intelligence workflows.",
+    version="0.2.0",
+    lifespan=lifespan,
+)
 
 
 class ProjectCreate(BaseModel):
@@ -69,7 +72,7 @@ class ProjectCreate(BaseModel):
         parsed = urlparse(value)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             raise ValueError("Enter a complete website URL starting with http:// or https://.")
-        if re.search(r"\s", value):
+        if re.search(r"\\s", value):
             raise ValueError("Website URL cannot contain whitespace.")
         return value.rstrip("/")
 
