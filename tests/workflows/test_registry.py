@@ -42,7 +42,7 @@ def test_registry_rejects_duplicate_workflow_slugs():
         WorkflowRegistry.model_validate(
             {
                 "schema_version": 1,
-                "source": "test",
+                "source": "https://example.test/registry",
                 "workflows": [
                     {
                         "slug": "seo-audit",
