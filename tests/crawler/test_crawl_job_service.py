@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.db import models  # noqa: F401 - register ORM metadata
 from app.db.base import Base
-from app.db.models import Membership, Project, Tenant, User
+from app.db.models import CrawlJob, Membership, Project, Tenant, User
 from app.crawler.job_service import (
     cancel_pending_crawl_job,
+    claim_crawl_job,
     enqueue_crawl_job,
     list_crawl_jobs,
 )
@@ -136,3 +137,34 @@ def test_list_and_cancel_are_scoped_to_tenant_project_and_pending_state(job_env)
         assert job.status == "cancelled"
         assert job.completed_at is not None
         assert not cancel_pending_crawl_job(db, membership, ids["project_id"], job.id)
+
+ 
+
+def test_cancel_does_not_overwrite_a_job_claimed_by_another_session(job_env):
+    engine, ids = job_env
+    with Session(engine) as creator, creator.begin():
+        membership = creator.get(Membership, ids["membership_id"])
+        user = creator.get(User, ids["user_id"])
+        job = enqueue_crawl_job(
+            creator, membership, user, ids["project_id"], "https://example.com/"
+        )
+        job_id = job.id
+
+    with Session(engine) as cancel_session, Session(engine) as worker_session:
+        membership = cancel_session.get(Membership, ids["membership_id"])
+        with worker_session.begin():
+            claimed = claim_crawl_job(
+                worker_session, job_id, "worker-race", now=__import__("datetime").datetime.now(
+                    __import__("datetime").UTC
+                )
+            )
+            assert claimed is not None
+        with cancel_session.begin():
+            assert cancel_pending_crawl_job(
+                cancel_session, membership, ids["project_id"], job_id
+            ) is False
+
+    with Session(engine) as verify, verify.begin():
+        job = verify.get(CrawlJob, job_id)
+        assert job.status == "running"
+        assert job.lease_owner == "worker-race"
