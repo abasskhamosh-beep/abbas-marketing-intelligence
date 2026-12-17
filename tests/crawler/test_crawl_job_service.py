@@ -1,6 +1,4 @@
 """Tenant-safe crawl job enqueue and read lifecycle tests."""
-from uuid import uuid4
-
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -8,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.db import models  # noqa: F401 - register ORM metadata
 from app.db.base import Base
-from app.db.models import CrawlJob, Membership, Project, Tenant, User
+from app.db.models import Membership, Project, Tenant, User
 from app.crawler.job_service import (
     cancel_pending_crawl_job,
     enqueue_crawl_job,
