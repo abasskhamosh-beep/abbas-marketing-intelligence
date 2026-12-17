@@ -8,13 +8,33 @@ from sqlalchemy.orm import Session
 from app.db import models  # noqa: F401 - register ORM metadata
 from app.db.base import Base
 from app.db.models import CrawlJob, Membership, Project, Tenant, User
-from app.crawler.job_service import (
-    claim_crawl_job,
-    complete_crawl_job,
-    fail_crawl_job,
-    recover_expired_crawl_job,
-    renew_crawl_job_lease,
-)
+import app.crawler.job_service as job_service
+
+
+def _lifecycle_call(name, *args, **kwargs):
+    operation = getattr(job_service, name, None)
+    assert callable(operation), f"job_service.{name} must be implemented"
+    return operation(*args, **kwargs)
+
+
+def claim_crawl_job(*args, **kwargs):
+    return _lifecycle_call("claim_crawl_job", *args, **kwargs)
+
+
+def complete_crawl_job(*args, **kwargs):
+    return _lifecycle_call("complete_crawl_job", *args, **kwargs)
+
+
+def fail_crawl_job(*args, **kwargs):
+    return _lifecycle_call("fail_crawl_job", *args, **kwargs)
+
+
+def recover_expired_crawl_job(*args, **kwargs):
+    return _lifecycle_call("recover_expired_crawl_job", *args, **kwargs)
+
+
+def renew_crawl_job_lease(*args, **kwargs):
+    return _lifecycle_call("renew_crawl_job_lease", *args, **kwargs)
 
 
 @pytest.fixture
