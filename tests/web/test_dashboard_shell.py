@@ -36,7 +36,8 @@ def test_dashboard_has_accessible_document_shell() -> None:
     assert "demoNotice" in source
     assert {"sidebar", "main-content", "language-toggle", "project-search"} <= parser.ids
     assert any(link.get("class") == "skip-link" for link in parser.links)
-    assert all(button.get("type") == "button" or button.get("type") is None for button in parser.buttons)
+    assert all(button.get("type") in {"button", "submit"} for button in parser.buttons)
+    assert any(button.get("id") == "login-submit" and button.get("type") == "submit" for button in parser.buttons)
 
 
 def test_dashboard_assets_are_present_and_local() -> None:
