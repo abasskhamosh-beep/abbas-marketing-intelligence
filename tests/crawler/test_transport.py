@@ -36,9 +36,61 @@ def test_allowed_origin_is_checked_before_dns_or_network_access():
         )
 
 
+def test_redirect_outside_project_origin_is_rejected_before_second_dns_lookup(monkeypatch):
+    resolver_calls = []
+
+    def resolver(hostname, port):
+        resolver_calls.append((hostname, port))
+        return ("93.184.216.34",)
+
+    class FakeConnector:
+        async def close(self):
+            return None
+
+    class FakeResponse:
+        status = 302
+        headers = {"Location": "https://attacker.example/redirected"}
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return None
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return None
+
+        def get(self, *args, **kwargs):
+            return FakeResponse()
+
+    monkeypatch.setattr(
+        "app.crawler.transport._make_connector",
+        lambda target: FakeConnector(),
+    )
+    monkeypatch.setattr(
+        "app.crawler.transport.aiohttp.ClientSession",
+        lambda **kwargs: FakeSession(),
+    )
+
+    with pytest.raises(CrawlerFetchError, match="outside the registered project origin"):
+        asyncio.run(
+            fetch_url(
+                "https://example.com/",
+                allowed_origin="https://example.com/",
+                resolver=resolver,
+            )
+        )
+
+    assert resolver_calls == [("example.com", 443)]
+
+
 def test_allowed_origin_normalizes_default_port_and_hostname_case():
     def unexpected_resolver(*args, **kwargs):
-        raise AssertionError("This test must stop at the configured DNS stub.")
+        raise AssertionError("DNS stub reached")
 
     with pytest.raises(AssertionError, match="DNS stub"):
         asyncio.run(
