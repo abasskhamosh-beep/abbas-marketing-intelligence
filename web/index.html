@@ -11,16 +11,36 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
-  <div class="app-shell">
+  <section class="auth-panel" id="auth-panel" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="brand-mark auth-mark" aria-hidden="true">A</div>
+      <p class="eyebrow">ABBAS MARKETING INTELLIGENCE</p>
+      <h1 id="auth-title" data-i18n="signInTitle">ورود به فضای کاری</h1>
+      <p class="muted" data-i18n="signInSub">برای مشاهده پروژه‌ها وارد حساب خود شوید.</p>
+      <form id="login-form" action="/api/v1/auth/login" method="post">
+        <label class="auth-field" for="login-email"><span data-i18n="emailLabel">ایمیل</span>
+          <input id="login-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <label class="auth-field" for="login-password"><span data-i18n="passwordLabel">رمز عبور</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="auth-error" id="auth-error" role="alert" aria-live="polite" hidden></p>
+        <button class="primary-button auth-submit" id="login-submit" type="submit" data-i18n="signInButton">ورود امن</button>
+      </form>
+      <p class="auth-footnote" data-i18n="authSecurityNote">نشست با کوکی امن و محافظت CSRF مدیریت می‌شود.</p>
+    </div>
+  </section>
+  <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar" id="sidebar" aria-label="ناوبری اصلی">
       <a class="brand" href="#" aria-label="عباس مارکتینگ، صفحه اصلی">
         <span class="brand-mark">A</span>
         <span><strong data-i18n="brand">عباس مارکتینگ</strong><small>INTELLIGENCE</small></span>
       </a>
       <div class="workspace-switch">
-        <span class="workspace-avatar">AB</span>
-        <span><strong data-i18n="workspace">فضای کاری من</strong><small>Personal workspace</small></span>
-        <span class="chevron" aria-hidden="true">⌄</span>
+        <span class="workspace-avatar">WS</span>
+        <label class="workspace-select"><span data-i18n="workspace">فضای کاری</span>
+          <select id="tenant-switch" aria-label="انتخاب فضای کاری"></select>
+        </label>
       </div>
       <nav class="nav-list" aria-label="بخش‌های داشبورد">
         <p class="nav-caption" data-i18n="menu">منوی اصلی</p>
@@ -34,8 +54,8 @@
       </nav>
       <div class="sidebar-footer">
         <div class="avatar">AB</div>
-        <span><strong>Abbas Bazian</strong><small data-i18n="owner">مدیر فضای کاری</small></span>
-        <button class="icon-button" aria-label="گزینه‌های حساب">•••</button>
+        <span><strong id="account-email">—</strong><small data-i18n="owner">حساب کاربری</small></span>
+        <button class="icon-button" id="logout-button" type="button" data-i18n="logout">خروج</button>
       </div>
     </aside>
 
@@ -44,7 +64,7 @@
         <button class="icon-button menu-toggle" id="menu-toggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
         <div class="breadcrumbs"><span data-i18n="workspace">فضای کاری من</span><span aria-hidden="true">/</span><strong id="breadcrumb-current" data-i18n="overview">نمای کلی</strong></div>
         <div class="top-actions">
-          <span class="preview-pill"><span></span><span data-i18n="preview">نسخه نمایشی</span></span>
+          <span class="preview-pill"><span></span><span data-i18n="connected">حساب متصل</span></span>
           <button class="language-button" id="language-toggle" type="button" aria-label="Switch language">EN</button>
           <button class="icon-button notification-button" aria-label="اعلان‌ها">♧<i></i></button>
           <div class="top-avatar" aria-label="حساب عباس بازیان">AB</div>
@@ -55,7 +75,7 @@
         <section class="welcome-row">
           <div>
             <p class="eyebrow" data-i18n="overviewLabel">مرکز کنترل بازاریابی دیجیتال</p>
-            <h1 data-i18n="welcome">سلام، عباس 👋</h1>
+            <h1 data-i18n="welcome">نمای کلی فضای کاری</h1>
             <p class="muted" data-i18n="welcomeSub">وضعیت پروژه‌ها و فعالیت‌های بازاریابی خود را یک‌جا بررسی کنید.</p>
           </div>
           <button class="primary-button" id="new-project" type="button"><span aria-hidden="true">＋</span><span data-i18n="newProject">پروژه جدید</span></button>
@@ -63,30 +83,30 @@
 
         <section class="notice" aria-label="اطلاعیه نسخه نمایشی">
           <span class="notice-icon" aria-hidden="true">i</span>
-          <p data-i18n="demoNotice">این رابط در حالت نمایشی است؛ اعداد و پروژه‌های نمونه به API یا داده واقعی متصل نیستند.</p>
+          <p data-i18n="demoNotice">پروژه‌ها از فضای کاری انتخاب‌شده بارگذاری می‌شوند. شاخص‌های SEO پس از اجرای ممیزی واقعی نمایش داده خواهند شد.</p>
           <button class="notice-close" id="dismiss-notice" aria-label="بستن اطلاعیه">×</button>
         </section>
 
         <section class="stats-grid" aria-label="شاخص‌های کلیدی">
           <article class="stat-card">
             <div class="stat-heading"><span data-i18n="activeProjects">پروژه‌های فعال</span><span class="stat-icon blue">◫</span></div>
-            <strong class="stat-value">۰۳</strong>
-            <span class="stat-foot" data-i18n="sampleMetric">داده نمونه</span>
+            <strong class="stat-value" id="project-count">—</strong>
+            <span class="stat-foot" data-i18n="liveData">داده زنده</span>
           </article>
           <article class="stat-card">
             <div class="stat-heading"><span data-i18n="auditsDone">ممیزی‌های انجام‌شده</span><span class="stat-icon violet">⌕</span></div>
-            <strong class="stat-value">۱۲</strong>
-            <span class="stat-foot" data-i18n="sampleMetric">داده نمونه</span>
+            <strong class="stat-value">—</strong>
+            <span class="stat-foot" data-i18n="notAvailable">هنوز در دسترس نیست</span>
           </article>
           <article class="stat-card">
             <div class="stat-heading"><span data-i18n="openIssues">مسائل نیازمند بررسی</span><span class="stat-icon amber">⚑</span></div>
-            <strong class="stat-value">۲۸</strong>
-            <span class="stat-foot" data-i18n="sampleMetric">داده نمونه</span>
+            <strong class="stat-value">—</strong>
+            <span class="stat-foot" data-i18n="notAvailable">هنوز در دسترس نیست</span>
           </article>
           <article class="stat-card">
             <div class="stat-heading"><span data-i18n="reportsReady">گزارش‌های آماده</span><span class="stat-icon green">▤</span></div>
-            <strong class="stat-value">۰۵</strong>
-            <span class="stat-foot" data-i18n="sampleMetric">داده نمونه</span>
+            <strong class="stat-value">—</strong>
+            <span class="stat-foot" data-i18n="notAvailable">هنوز در دسترس نیست</span>
           </article>
         </section>
 
@@ -99,24 +119,17 @@
             <label class="search-box"><span aria-hidden="true">⌕</span><input id="project-search" type="search" placeholder="جست‌وجوی پروژه..." data-placeholder="searchProjects" aria-label="جست‌وجوی پروژه‌ها"></label>
             <div class="project-table-wrap">
               <table class="project-table">
-                <thead><tr><th data-i18n="projectName">نام پروژه</th><th data-i18n="projectType">نوع</th><th data-i18n="projectStatus">وضعیت</th><th data-i18n="lastUpdate">آخرین به‌روزرسانی</th></tr></thead>
-                <tbody id="project-rows">
-                  <tr data-search="عباس وردپرس abbas wordpress"><td><span class="site-favicon">AW</span><span class="project-name">Abbas WordPress</span></td><td data-i18n="website">وب‌سایت</td><td><span class="status status-active" data-i18n="active">فعال</span></td><td class="date-cell">امروز</td></tr>
-                  <tr data-search="آکادمی زبان language academy"><td><span class="site-favicon purple">LA</span><span class="project-name" data-i18n="academy">آکادمی زبان</span></td><td data-i18n="website">وب‌سایت</td><td><span class="status status-review" data-i18n="inProgress">در حال بررسی</span></td><td class="date-cell">دیروز</td></tr>
-                  <tr data-search="فروشگاه نمونه demo store"><td><span class="site-favicon orange">DS</span><span class="project-name" data-i18n="demoStore">فروشگاه نمونه</span></td><td data-i18n="ecommerce">فروشگاهی</td><td><span class="status status-paused" data-i18n="paused">متوقف</span></td><td class="date-cell">۳ روز پیش</td></tr>
-                </tbody>
+                <thead><tr><th data-i18n="projectName">نام پروژه</th><th data-i18n="projectWebsite">وب‌سایت</th><th data-i18n="createdAt">تاریخ ایجاد</th></tr></thead>
+                <tbody id="project-rows"></tbody>
               </table>
-              <p id="empty-projects" class="empty-state" hidden data-i18n="noProjects">پروژه‌ای با این عبارت پیدا نشد.</p>
+              <p id="project-loading" class="empty-state" data-i18n="loadingProjects">در حال بارگذاری پروژه‌ها...</p>
+              <p id="empty-projects" class="empty-state" hidden data-i18n="noProjects">هنوز پروژه‌ای در این فضای کاری ثبت نشده است.</p>
             </div>
           </article>
 
           <article class="panel activity-panel">
-            <div class="panel-heading"><div><h2 data-i18n="activity">فعالیت‌های اخیر</h2><p data-i18n="activitySub">رویدادهای نمونه در فضای کاری</p></div><button class="icon-button" aria-label="گزینه‌های فعالیت">•••</button></div>
-            <ol class="activity-list">
-              <li><span class="activity-dot blue-dot"></span><div><strong data-i18n="activityOne">پروژه جدید ثبت شد</strong><p>Abbas WordPress</p><time data-i18n="today">امروز</time></div></li>
-              <li><span class="activity-dot violet-dot"></span><div><strong data-i18n="activityTwo">ممیزی SEO ایجاد شد</strong><p>Language Academy</p><time data-i18n="yesterday">دیروز</time></div></li>
-              <li><span class="activity-dot green-dot"></span><div><strong data-i18n="activityThree">گزارش آماده شد</strong><p>Demo Store</p><time data-i18n="threeDays">۳ روز پیش</time></div></li>
-            </ol>
+            <div class="panel-heading"><div><h2 data-i18n="activity">فعالیت‌های اخیر</h2><p data-i18n="activitySub">رویدادهای ثبت‌شده در فضای کاری</p></div><button class="icon-button" aria-label="گزینه‌های فعالیت">•••</button></div>
+            <p class="empty-state" data-i18n="activityUnavailable">هنوز رویدادی برای نمایش ثبت نشده است.</p>
           </article>
         </section>
 
