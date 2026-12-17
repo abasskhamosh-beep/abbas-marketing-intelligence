@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "testing", "production"] = "development"
     db_path: Path = _DEFAULT_DB_PATH
+    database_url: SecretStr | None = None
     secret_key: SecretStr | None = None
 
     @model_validator(mode="after")
@@ -28,6 +29,12 @@ class Settings(BaseSettings):
                 raise ValueError("AMI_SECRET_KEY is required in production.")
             if len(self.secret_key.get_secret_value()) < 32:
                 raise ValueError("AMI_SECRET_KEY must contain at least 32 characters.")
+            if self.database_url is None:
+                raise ValueError("AMI_DATABASE_URL is required in production.")
+            if not self.database_url.get_secret_value().startswith(
+                ("postgresql://", "postgresql+psycopg://")
+            ):
+                raise ValueError("AMI_DATABASE_URL must use PostgreSQL in production.")
         return self
 
 
