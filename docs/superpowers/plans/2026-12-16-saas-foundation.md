@@ -36,10 +36,11 @@
 
 **Interfaces:** Typed settings loaded from environment; FastAPI lifespan context; current route behavior preserved.
 
-- [ ] Write lifecycle/config tests: clean startup/shutdown, invalid required config, local defaults without production secrets.
-- [ ] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
-- [ ] Implement validated settings and replace deprecated on_event startup with lifespan.
-- [ ] Run pytest -q; existing and new tests must pass.
+- [x] Write lifecycle/config tests: clean startup/shutdown, invalid required config, local defaults without production secrets.
+- [x] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
+- [x] Implement validated settings and replace deprecated on_event startup with lifespan.
+- [x] Run pytest -q; existing and new tests must pass.
+- Verification: GitHub Actions run #69 on the execution branch completed successfully: 14 passed, 1 Starlette/httpx deprecation warning.
 - [ ] Commit: refactor: use validated settings and FastAPI lifespan.
 
 ### Task 2: PostgreSQL persistence and migrations
