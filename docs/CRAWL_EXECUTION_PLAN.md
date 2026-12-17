@@ -170,3 +170,18 @@ The next increment adds `app/crawler/job_service.py`:
 - Tests cover pending creation, tenant/requester isolation, origin checks, idempotency, listing and cancellation.
 
 This is an application-level persistence service, not a queue adapter. It does not dispatch jobs, claim leases, perform network access, or expose an HTTP endpoint. A pending row will remain pending until a separately isolated worker/queue integration is designed, implemented and verified. The worker must still apply the existing SSRF-safe transport policy on every request and redirect hop; matching the project's origin here is an additional ownership boundary, not a replacement for network controls.
+
+## Implementation update — atomic lease lifecycle
+
+The feature branch now includes a queue-neutral lifecycle service in `app/crawler/job_service.py`:
+
+- `claim_crawl_job` atomically changes one pending job to running, assigns a bounded worker identity and lease expiry, and increments the attempt counter. It claims by opaque job ID; it does not select or dispatch work from a queue.
+- `renew_crawl_job_lease` accepts only the current owner of a still-unexpired running lease.
+- `complete_crawl_job` accepts only the current lease owner before expiry, marks the job succeeded, records completion, and clears lease metadata.
+- `fail_crawl_job` records a bounded error code/message, returns the job to pending while attempts remain, and marks it failed after the configured attempt limit.
+- `recover_expired_crawl_job` atomically requeues an expired lease while attempts remain, otherwise marks it failed. It clears stale lease ownership in either case.
+- Lifecycle writes use conditional SQL UPDATE statements so status, owner, and expiry checks happen at the database write boundary. Successful writes expire the ORM identity map to avoid returning stale in-session state.
+- Worker IDs are limited to 128 characters; leases are limited to 1–3600 seconds; failure codes to 64 safe identifier characters; and failure messages to 2000 characters with control characters removed.
+- Tests cover claim exclusivity, attempt counting, owner-only heartbeat/completion/failure, expired lease rejection and recovery, retry exhaustion, and invalid lease/worker input.
+
+These transitions are database primitives only. There is still no queue adapter, claim-next scheduler, heartbeat process, worker runtime, endpoint, network execution, independent egress isolation, robots policy, quotas, or production deployment. PostgreSQL concurrency behavior must receive dedicated integration testing before connecting a real queue or worker; the current CI suite is not a substitute for deployed network-isolation verification.
