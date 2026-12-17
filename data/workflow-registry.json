@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "source": "Curated first-wave workflow candidates; imported upstream instructions are not executed.",
+  "workflows": [
+    {
+      "slug": "seo-audit",
+      "name": "SEO audit",
+      "category": "seo",
+      "description": "Read-only technical and on-page SEO audit candidate. No crawler is connected yet.",
+      "source_skills": [
+        "seo-audit"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "source_url",
+        "observed_at_utc",
+        "rule_id",
+        "severity",
+        "evidence_excerpt"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "project_id",
+          "target_url"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "completed",
+              "failed"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rule_id",
+                "severity",
+                "source_url",
+                "observed_at_utc"
+              ],
+              "properties": {
+                "rule_id": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "info",
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ]
+                },
+                "source_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "observed_at_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence_excerpt": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "status",
+          "findings"
+        ]
+      }
+    },
+    {
+      "slug": "ai-seo",
+      "name": "AI SEO research",
+      "category": "seo",
+      "description": "Research and explain AI-search visibility opportunities. No live provider or model execution is connected.",
+      "source_skills": [
+        "ai-seo"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "source_url",
+        "provider_name",
+        "retrieved_at_utc",
+        "claim_provenance"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_keyword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "project_id",
+          "target_keyword"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "opportunities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "recommendation",
+                "evidence"
+              ],
+              "properties": {
+                "recommendation": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "opportunities",
+          "limitations"
+        ]
+      }
+    },
+    {
+      "slug": "schema",
+      "name": "Structured data review",
+      "category": "seo",
+      "description": "Review structured data and schema.org markup. No crawler or validation provider is connected.",
+      "source_skills": [
+        "schema"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "page_url",
+        "observed_at_utc",
+        "structured_data_type",
+        "validation_message"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "page_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "project_id",
+          "page_url"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "status"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "valid",
+                    "warning",
+                    "error"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "slug": "competitor-profiling",
+      "name": "Competitor profiling",
+      "category": "research",
+      "description": "Build an evidence-backed competitor profile. No live competitor data provider is connected.",
+      "source_skills": [
+        "competitor-profiling",
+        "competitors"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "competitor_domain",
+        "provider_name",
+        "retrieved_at_utc",
+        "metric_definition"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "competitor_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "project_id",
+          "domain"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "domain",
+                "observations"
+              ],
+              "properties": {
+                "domain": {
+                  "type": "string"
+                },
+                "observations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "metric": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": [
+                          "number",
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "observed_at_utc": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "competitors",
+          "limitations"
+        ]
+      }
+    },
+    {
+      "slug": "content-strategy",
+      "name": "Content strategy",
+      "category": "content",
+      "description": "Create evidence-informed content briefs and a draft strategy. No publishing integration is connected.",
+      "source_skills": [
+        "content-strategy"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "brief_goal",
+        "audience_assumption",
+        "source_references",
+        "draft_status"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "business_context": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "audience": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "project_id",
+          "business_context",
+          "goals"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "briefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "objective",
+                "status"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "objective": {
+                  "type": "string"
+                },
+                "outline": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft"
+                  ]
+                }
+              }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "briefs",
+          "limitations"
+        ]
+      }
+    },
+    {
+      "slug": "analytics",
+      "name": "Analytics review",
+      "category": "analytics",
+      "description": "Summarize source-attributed analytics observations. No OAuth connection to analytics providers exists.",
+      "source_skills": [
+        "analytics"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "provider",
+        "property_id",
+        "retrieved_at_utc",
+        "date_range",
+        "metric_definition"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google-analytics",
+              "search-console"
+            ]
+          },
+          "property_id": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "project_id",
+          "provider",
+          "property_id",
+          "start_date",
+          "end_date"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "metric",
+                "value",
+                "provider",
+                "retrieved_at_utc"
+              ],
+              "properties": {
+                "metric": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "retrieved_at_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "observations",
+          "limitations"
+        ]
+      }
+    },
+    {
+      "slug": "cro",
+      "name": "Conversion optimization review",
+      "category": "conversion",
+      "description": "Identify conversion-friction hypotheses and propose tests. No experiment platform or site mutation is connected.",
+      "source_skills": [
+        "cro"
+      ],
+      "status": "planned",
+      "execution_mode": "none",
+      "executable": false,
+      "permission_scopes": [],
+      "approval_required": true,
+      "evidence_requirements": [
+        "page_url",
+        "observed_friction",
+        "hypothesis",
+        "proposed_measurement"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "page_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "primary_goal": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "project_id",
+          "page_url",
+          "primary_goal"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "observation",
+                "hypothesis",
+                "measurement"
+              ],
+              "properties": {
+                "observation": {
+                  "type": "string"
+                },
+                "hypothesis": {
+                  "type": "string"
+                },
+                "measurement": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                }
+              }
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "hypotheses",
+          "limitations"
+        ]
+      }
+    }
+  ]
+}

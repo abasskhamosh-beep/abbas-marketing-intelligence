@@ -20,7 +20,7 @@ Deliver nine project documents, reconcile repository facts, identify open decisi
 - Add /api/v1 contracts, error envelope, pagination and request IDs.
 - Add audit events, local dev configuration and CI quality checks.
 
-**Gate:** migration, auth, tenant isolation, API contract and backup/restore tests.
+**Gate:** migration, auth, tenant isolation, API contract and backup/restore tests. Tasks 1–5 are implemented on PR #4; backup/restore and independent security review remain release gates.
 
 ## Phase 2 — Skill/workflow registry
 
@@ -30,7 +30,9 @@ Deliver nine project documents, reconcile repository facts, identify open decisi
 - Define input/output schemas, permission manifests and evidence requirements.
 - Pilot a read-only SEO audit workflow.
 
-**Gate:** no arbitrary SKILL.md execution; schema, untrusted-content and permission tests.
+**Progress:** first-wave static manifests and GET-only registry API are implemented on PR #5. Seven workflows remain planned and non-executable. No imported instructions are executed.
+
+**Remaining gate:** verify upstream source version/provenance, complete the 53-skill classification, and implement a safe read-only SEO audit workflow only after the crawler and SSRF controls exist. No arbitrary SKILL.md execution.
 
 ## Phase 3 — Secure SEO crawler
 
@@ -95,4 +97,4 @@ Identity/tenancy precedes customer data exposure. Migrations precede domain expa
 
 ## Open decisions
 
-Hosting/data residency, identity provider, billing provider, AI provider, keyword data provider, object storage, Android framework and Windows distribution.
+Hosting/data residency, identity provider, billing provider, AI provider, keyword data provider, object storage, Android framework and Windows distribution remain undecided.

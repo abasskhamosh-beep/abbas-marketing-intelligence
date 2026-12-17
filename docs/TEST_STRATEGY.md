@@ -4,17 +4,9 @@
 
 ## Verified CI baseline
 
-The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs Ruff plus the full pytest suite against the database service. On exact head `2d8b1eef5c2afee0808b925e43c0309a514d7998`, push run #106 and pull-request run #107 both completed successfully. Ruff reported “All checks passed!” and pytest reported **44 passed, 0 failed, 1 warning**.
+The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs Ruff plus the full pytest suite against the database service. On foundation head `fa97d5cec1a0637233ff7ac5371d9bd4f8e8b442`, push run #108 completed successfully. Ruff reported “All checks passed!” and pytest reported **44 passed, 0 failed, 1 warning**.
 
-Current automated coverage is organized as follows:
-
-- Lifecycle/configuration: safe development defaults, production secret/database validation and engine disposal.
-- Database: session behavior, migration upgrade/downgrade, refusal to migrate unmapped legacy rows and refusal to downgrade while tenant-owned project rows exist.
-- Identity: signup/login, password hashing, CSRF, session cookies, expiry, revocation and session listing.
-- Tenancy: membership resolution, tenant selection, cross-tenant denial and role restrictions.
-- Projects: CRUD, duplicate URL conflict, cross-tenant read/update/delete denial, viewer restrictions and authenticated legacy aliases.
-- Catalog/API: health, 53-entry catalog integrity, category filtering, skill lookup/search and OpenAPI route visibility.
-- Static lint: Ruff with the pinned development dependency and core error/pyflakes rules.
+The workflow registry test-first commit `ca0d07ec174cb728940dce9cf4a01ca76d9e3898` produced the expected red result: **8 failed, 44 passed, 1 warning**. The failures were limited to the missing workflow module/routes and establish the RED baseline for this feature. The implementation commit must be re-run through the full CI suite before this feature is accepted.
 
 ## Test layers
 
@@ -25,7 +17,15 @@ Domain services, validators, permissions, URL policy, workflow schemas and state
 PostgreSQL repositories/migrations, auth/session revocation, tenant-scoped queries and transaction rollback.
 
 ### Contract
-OpenAPI route/method visibility, project response schemas and compatibility behavior for deprecated aliases.
+OpenAPI route/method visibility, project response schemas, compatibility behavior for deprecated aliases, and workflow manifest schema and read-only API contracts.
+
+### Workflow registry
+- Seven first-wave manifests are present and all are explicitly planned/non-executable.
+- Workflow slugs are unique.
+- Every source-skill reference resolves to the 53-entry catalog.
+- Invalid activation states and inactive permission declarations are rejected.
+- List, category filter, search, detail and not-found behavior are covered.
+- OpenAPI exposes GET only and no workflow-run endpoint.
 
 ### End-to-end — not yet implemented
 Browser login/tenant switching, project lifecycle, website verification, SEO audit lifecycle, integration connect/disconnect and report export.
@@ -39,6 +39,7 @@ Implemented now:
 - Role-based project and tenant-member restrictions.
 - Non-member tenant selection denial.
 - Legacy project aliases protected by the same auth and tenant controls.
+- Workflow registry is GET-only and all candidates are non-executable with no permission scopes.
 
 Still required before production:
 - Rate limiting and abuse protection.

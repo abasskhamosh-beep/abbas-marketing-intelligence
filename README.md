@@ -6,7 +6,9 @@
 
 این مخزن در حال توسعه است. شاخه `feature/saas-foundation-task1-lifecycle` پایه بک‌اند چندمستاجری را پیاده‌سازی می‌کند: تنظیمات محیطی، FastAPI lifespan، PostgreSQL، SQLAlchemy، Alembic، حساب کاربری، نشست امن، عضویت tenant و API پروژه‌های tenant-scoped.
 
-این شاخه هنوز محصول تجاری یا آماده استفاده عمومی در محیط production نیست. رابط کاربری SaaS، crawler، داده زنده کلمات کلیدی و رقبا، AI Gateway، اتصال سرویس‌های خارجی، billing، rate limiting، تأیید ایمیل، بازیابی رمز عبور، MFA، پایش و فرایند استقرار تولیدی در مراحل بعد قرار دارند.
+شاخه `feature/skill-workflow-registry` مرحله بعدی را اضافه می‌کند: یک registry معتبر و فقط‌خواندنی برای هفت گردش‌کار اولیه. همه این گردش‌کارها فعلاً planned و غیرقابل اجرا هستند. هیچ دستورالعمل upstream به‌صورت خودکار اجرا نمی‌شود.
+
+این پروژه هنوز محصول تجاری یا آماده استفاده عمومی در محیط production نیست. رابط کاربری SaaS، crawler امن، داده زنده کلمات کلیدی و رقبا، AI Gateway، اتصال سرویس‌های خارجی، billing، rate limiting، تأیید ایمیل، بازیابی رمز عبور، MFA، پایش و فرایند استقرار تولیدی در مراحل بعد قرار دارند.
 
 ## فناوری‌ها
 
@@ -35,7 +37,6 @@ pip install -e ".[dev]"
 یک پایگاه داده PostgreSQL بسازید و متغیر اتصال را تنظیم کنید:
 
 ```bash
-# نمونه؛ مقادیر را با تنظیمات PostgreSQL خود جایگزین کنید.
 export AMI_DATABASE_URL="postgresql+psycopg://USER:PASSWORD@localhost:5432/ami"
 ```
 
@@ -85,8 +86,12 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 | GET/POST | `/api/v1/tenants` | فهرست و ایجاد workspace |
 | GET/POST | `/api/v1/projects` | فهرست و ایجاد پروژه در tenant جاری |
 | GET/PATCH/DELETE | `/api/v1/projects/{id}` | مشاهده، ویرایش و حذف پروژه |
+| GET | `/api/v1/workflows` | فهرست گردش‌کارهای ثبت‌شده (فقط‌خواندنی) |
+| GET | `/api/v1/workflows/{slug}` | جزئیات یک گردش‌کار |
 
-مسیرهای قدیمی `/api/projects` موقتاً برای سازگاری باقی مانده‌اند، اما عمومی نیستند و همان احراز هویت، CSRF و کنترل tenant را اعمال می‌کنند. برای توسعه جدید از `/api/v1/projects` استفاده کنید.
+گردش‌کارهای registry هنوز اجرا نمی‌شوند و هیچ endpoint برای اجرای workflow وجود ندارد.
+
+مسیرهای قدیمی `/api/projects` موقتاً برای سازگاری باقی مانده‌اند، اما عمومی نیستند و همان احراز هویت، CSRF و tenant scope را اعمال می‌کنند. برای توسعه جدید از `/api/v1/projects` استفاده کنید.
 
 ## نکات امنیتی و مهاجرت داده
 
@@ -95,6 +100,7 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 - توکن خام نشست در پایگاه داده ذخیره نمی‌شود؛ فقط hash آن نگهداری می‌شود.
 - Migration پروژه‌های قدیمی SQLite/legacy را خودکار به tenant نسبت نمی‌دهد. پیش از مهاجرت داده‌های قدیمی باید نگاشت مالک و tenant به‌صورت صریح تعریف شود.
 - downgrade در صورت وجود پروژه‌های tenant-scoped متوقف می‌شود تا داده‌ها حذف یا بازنویسی نشوند.
+- محتوای مهارت‌ها، صفحات crawl شده و پاسخ providerها داده غیرقابل اعتماد هستند؛ هیچ‌کدام مجوز اجرای عملیات خارجی ایجاد نمی‌کنند.
 
 ## مستندات
 
@@ -110,4 +116,4 @@ GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفا
 
 ## منبع مهارت‌ها و مجوز
 
-کاتالوگ متادیتای ۵۳ مهارت از [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. در وضعیت فعلی فقط متادیتای مهارت‌ها در runtime استفاده می‌شود و متن کامل دستورالعمل‌ها به‌صورت خودکار اجرا نمی‌شود.
+کاتالوگ متادیتای ۵۳ مهارت از [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. متن کامل دستورالعمل‌ها به‌صورت خودکار اجرا نمی‌شود.
