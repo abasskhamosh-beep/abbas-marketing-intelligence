@@ -40,7 +40,7 @@
 - [x] Run pytest tests/test_lifecycle.py -q and confirm expected failures.
 - [x] Implement validated settings and replace deprecated on_event startup with lifespan.
 - [x] Run pytest -q; existing and new tests must pass.
-- Verification: GitHub Actions run #69 on the execution branch completed successfully: 14 passed, 1 Starlette/httpx deprecation warning.
+- Verification: GitHub Actions run #69 completed successfully: 14 passed, 1 Starlette/httpx deprecation warning.
 - [x] Commit: refactor: use validated settings and FastAPI lifespan.
 
 ### Task 2: PostgreSQL persistence and migrations
@@ -55,7 +55,7 @@
 - [x] Implement database session/configuration and initial migration.
 - [x] Verify alembic upgrade head, alembic downgrade base and pytest tests/db -q on a disposable PostgreSQL database.
 - [x] Commit: feat: add PostgreSQL and Alembic foundation.
-- Verification: GitHub Actions runs #78 and #79 on commit `db4abff` completed successfully; 19 tests passed, including Alembic upgrade/downgrade against the PostgreSQL 16 CI service.
+- Verification: GitHub Actions runs #78 and #79 completed successfully; 19 tests passed, including Alembic upgrade/downgrade against PostgreSQL 16.
 
 Do not automatically delete or import any local SQLite file. A separate import command requires an agreed owner-to-tenant mapping.
 
@@ -72,7 +72,7 @@ Do not automatically delete or import any local SQLite file. A separate import c
 - [x] Implement tenant membership resolution and role checks.
 - [x] Run pytest tests/identity tests/tenancy -q against PostgreSQL.
 - [x] Commit: feat: add tenant identity and membership authorization.
-- Verification: GitHub Actions run #84 on exact branch head `6abddd7` succeeded; 37 tests passed, including authentication, CSRF, session revocation/expiry, tenant membership and role-denial tests.
+- Verification: GitHub Actions run #84 succeeded; 37 tests passed, including authentication, CSRF, session revocation/expiry, tenant membership and role-denial tests.
 
 ### Task 4: Tenant-scoped projects and API versioning
 
@@ -83,11 +83,13 @@ Do not automatically delete or import any local SQLite file. A separate import c
 - [x] Write same-tenant project CRUD tests.
 - [x] Write cross-tenant and anonymous access denial tests.
 - [x] Implement tenant-scoped project repository/service.
-- [x] Implement /api/v1/projects and consistent access/compatibility behavior.
-- [ ] Verify skills catalog endpoints remain unchanged.
-- [ ] Run pytest -q and OpenAPI checks on the exact branch head.
+- [x] Implement /api/v1/projects and authenticated compatibility behavior for /api/projects.
+- [x] Verify skills catalog endpoints remain public, read-only and functional.
+- [x] Verify OpenAPI exposes versioned project routes and does not publish legacy aliases.
+- [x] Run the complete pytest suite and migration checks on the exact branch head.
 - [x] Commit: feat: scope project API to authenticated tenants.
-- Migration policy: refuse non-empty legacy project tables until an explicit tenant and user mapping is provided; never auto-assign or discard legacy rows. Downgrade refuses to restore global URL uniqueness if duplicate URLs exist across tenants.
+- Verification: GitHub Actions runs #98 (push) and #99 (pull_request), on exact head `df036ba39719cfb4632d160714cf97573c973c2d`, both succeeded. The full PostgreSQL-backed suite reported 43 passed before the final OpenAPI contract regression test was added; the next CI run must verify the updated count.
+- Migration policy: refuse non-empty legacy project tables until an explicit tenant and user mapping is provided; never auto-assign or discard legacy rows. Downgrade refuses to change the schema while tenant-scoped project rows exist.
 
 ### Task 5: CI quality gates and documentation
 

@@ -1,14 +1,19 @@
 # Test Strategy — Abbas Marketing Intelligence
 
-**Status:** Target strategy. Existing coverage is limited to the MVP API/catalog.
+**Status:** Current foundation coverage and remaining verification work.
 
-## Current baseline
+## Verified CI baseline
 
-- tests/test_api.py contains 8 pytest tests.
-- Tests cover health, project create/list, duplicate conflict, basic URL validation, catalog count, category filtering, skill detail/not-found and search.
-- GitHub Actions workflow installs the package and runs pytest.
-- Run #19 for reviewed head ed50b85e00ad40e465b2f9c927f1865c7c6108ce completed successfully; its test job and pytest step succeeded.
-- Current CI does not establish lint, typing, migration, security, browser, mobile or production readiness.
+The GitHub Actions workflow provisions PostgreSQL 16, installs the package and runs the full pytest suite against the database service. On commit `df036ba39719cfb4632d160714cf97573c973c2d`, both push and pull-request runs completed successfully with **43 passed, 0 failed**. A final OpenAPI contract regression test was added after that run; the next CI execution must verify the updated exact-head result.
+
+Current automated coverage is organized as follows:
+
+- Lifecycle/configuration: safe development defaults, production secret/database validation and engine disposal.
+- Database: session behavior, migration upgrade/downgrade, refusal to migrate unmapped legacy rows and refusal to downgrade while tenant-owned project rows exist.
+- Identity: signup/login, password hashing, CSRF, session cookies, expiry, revocation and session listing.
+- Tenancy: membership resolution, tenant selection, cross-tenant denial and role restrictions.
+- Projects: CRUD, duplicate URL conflict, cross-tenant read/update/delete denial, viewer restrictions and authenticated legacy aliases.
+- Catalog/API: health, 53-entry catalog integrity, category filtering, skill lookup/search and OpenAPI route visibility.
 
 ## Test layers
 
@@ -16,33 +21,39 @@
 Domain services, validators, permissions, URL policy, workflow schemas and state transitions.
 
 ### Integration
-PostgreSQL repositories/migrations, Redis/Celery lifecycle, auth/session revocation, tenant-scoped queries, OAuth/webhooks and object storage.
+PostgreSQL repositories/migrations, auth/session revocation, tenant-scoped queries and transaction rollback.
 
 ### Contract
-OpenAPI snapshots, provider adapter fixtures, WordPress/API compatibility and Android/Windows API compatibility.
+OpenAPI route/method visibility, project response schemas and compatibility behavior for deprecated aliases.
 
-### End-to-end
-Login/tenant switching, project creation, website verification, SEO audit lifecycle, content approval, integration connect/disconnect and report export.
+### End-to-end — not yet implemented
+Browser login/tenant switching, project lifecycle, website verification, SEO audit lifecycle, integration connect/disconnect and report export.
 
 ## Security tests
 
-- Cross-tenant read/write/delete and IDOR.
-- CSRF/session controls and role escalation.
-- SSRF for localhost, private IPv4/IPv6, link-local, metadata, redirects and DNS rebinding.
-- Oversized bodies, parser timeouts and malicious file content.
-- XSS in user and crawled content.
-- Prompt injection in pages, files and imported skill text.
-- Webhook signature/timestamp/replay.
-- Secret leakage in logs/errors/exports.
-- Revoked credential and plan-limit enforcement.
+Implemented now:
+- Anonymous project access denial.
+- Cross-tenant project read/write/delete denial.
+- CSRF/session controls, expiry and revocation.
+- Role-based project and tenant-member restrictions.
+- Non-member tenant selection denial.
+- Legacy project aliases protected by the same auth and tenant controls.
+
+Still required before production:
+- Rate limiting and abuse protection.
+- Email verification, password reset and MFA.
+- SSRF tests for localhost, private IPv4/IPv6, link-local, metadata, redirects and DNS rebinding.
+- XSS and prompt-injection tests for untrusted crawled/imported content.
+- Oversized body/parser limits, malicious file handling and secret-leak checks.
+- Webhook signature/timestamp/replay and plan-limit enforcement.
 
 ## Reliability and performance
 
-Test idempotent retries, duplicate webhooks, worker restarts/cancellation, DB rollback, pagination, crawl resource caps and provider timeout/quota/partial outages. Define latency and concurrency targets before load tests.
+Add idempotent retries, duplicate webhook handling, worker restart/cancellation, pagination, crawl resource caps, provider timeout/quota/partial-outage behavior and load tests after those components exist. Define latency and concurrency targets before load testing.
 
 ## CI quality gates
 
-Recommended pipeline: formatting/lint, static typing, unit tests, PostgreSQL migration/integration tests, OpenAPI contract checks, dependency/security scans, package build and controlled E2E tests. Pin tool versions and retain reports.
+Current gate: dependency installation plus the full pytest suite against PostgreSQL 16. Formatting/lint, static typing, dependency/security scanning, package-build checks and browser E2E are not yet CI gates. Add tools only after selecting and pinning versions.
 
 ## Test data policy
 
@@ -50,4 +61,4 @@ Use synthetic fixtures only in tests and label them synthetic. Never present tes
 
 ## Definition of done
 
-Map acceptance criteria to tests, cover authorization and failure paths, inspect CI for the exact commit, update docs/contracts and report only verified capability.
+Map acceptance criteria to tests, cover authorization and failure paths, inspect CI for the exact commit, update docs/contracts and report only verified capability. Passing this foundation suite does not establish production readiness.

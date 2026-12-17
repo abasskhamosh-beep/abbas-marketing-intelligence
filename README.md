@@ -1,22 +1,26 @@
 # Abbas Marketing Intelligence
 
-AI-powered SEO and Marketing Intelligence Platform.
+پلتفرم هوشمند تحلیل SEO و بازاریابی.
 
-## وضعیت واقعی پروژه
+## وضعیت فعلی
 
-نسخه MVP در شاخه `feature/mvp-foundation` توسعه داده شده است. این نسخه شامل API پایه FastAPI، ثبت و فهرست پروژه‌ها با SQLite و کاتالوگ فقط‌خواندنی ۵۳ مهارت بازاریابی است.
+این مخزن در حال توسعه است. شاخه `feature/saas-foundation-task1-lifecycle` پایه بک‌اند چندمستاجری را پیاده‌سازی می‌کند: تنظیمات محیطی، FastAPI lifespan، PostgreSQL، SQLAlchemy، Alembic، حساب کاربری، نشست امن، عضویت tenant و API پروژه‌های tenant-scoped.
 
-> این مخزن هنوز محصول تجاری چندمستاجری یا آماده تولید نیست. احراز هویت، جداسازی tenantها، crawler، داده زنده کلمات کلیدی/رقبا، AI Gateway، داشبورد، اپلیکیشن‌ها، افزونه WordPress، billing و deployment تولیدی هنوز پیاده‌سازی نشده‌اند.
+این شاخه هنوز محصول تجاری یا آماده استفاده عمومی در محیط production نیست. رابط کاربری SaaS، crawler، داده زنده کلمات کلیدی و رقبا، AI Gateway، اتصال سرویس‌های خارجی، billing، rate limiting، تأیید ایمیل، بازیابی رمز عبور، MFA، پایش و فرایند استقرار تولیدی در مراحل بعد قرار دارند.
 
-## فناوری فعلی MVP
+## فناوری‌ها
 
 - Python 3.11+
-- FastAPI
-- SQLite
-- Pytest
-- GitHub Actions
+- FastAPI و Pydantic Settings
+- SQLAlchemy 2.x و Alembic
+- PostgreSQL و Psycopg 3
+- Argon2id برای هش رمز عبور
+- نشست‌های سمت سرور با کوکی HttpOnly
+- Pytest و GitHub Actions
 
-## راه‌اندازی محلی
+## راه‌اندازی توسعه
+
+یک محیط مجازی Python بسازید و وابستگی‌ها را نصب کنید:
 
 ```bash
 python -m venv .venv
@@ -26,36 +30,73 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -e ".[dev]"
+```
+
+یک پایگاه داده PostgreSQL بسازید و متغیر اتصال را تنظیم کنید:
+
+```bash
+# نمونه؛ مقادیر را با تنظیمات PostgreSQL خود جایگزین کنید.
+export AMI_DATABASE_URL="postgresql+psycopg://USER:PASSWORD@localhost:5432/ami"
+```
+
+در PowerShell ویندوز:
+
+```powershell
+$env:AMI_DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@localhost:5432/ami"
+```
+
+سپس migrationها را اجرا و API را راه‌اندازی کنید:
+
+```bash
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-API docs: `http://127.0.0.1:8000/docs`  
-Health: `http://127.0.0.1:8000/health`
+مستندات API: `http://127.0.0.1:8000/docs`  
+سلامت سرویس: `http://127.0.0.1:8000/health`
+
+در محیط production باید `AMI_APP_ENV=production` و یک `AMI_SECRET_KEY` تصادفی با حداقل ۳۲ کاراکتر تنظیم شود. کلید محرمانه را در مخزن Git قرار ندهید.
 
 ## اجرای تست‌ها
+
+برای اجرای کامل تست‌ها، PostgreSQL را در دسترس قرار دهید و سپس اجرا کنید:
 
 ```bash
 pytest
 ```
 
-## API فعلی
+GitHub Actions از PostgreSQL 16 به‌عنوان سرویس تست استفاده می‌کند.
+
+## APIهای پیاده‌سازی‌شده
 
 | Method | Path | کاربرد |
 |---|---|---|
-| GET | `/health` | بررسی سلامت سرویس |
-| POST | `/api/projects` | ثبت پروژه |
-| GET | `/api/projects` | فهرست پروژه‌ها |
-| GET | `/api/skills` | فهرست متادیتای ۵۳ مهارت |
-| GET | `/api/skills?category=seo` | فیلتر دسته |
-| GET | `/api/skills?q=analytics` | جست‌وجو |
-| GET | `/api/skills/categories` | دسته‌ها |
+| GET | `/health` | سلامت سرویس |
+| GET | `/api/skills` | فهرست فقط‌خواندنی مهارت‌ها |
+| GET | `/api/skills/categories` | دسته‌های مهارت |
 | GET | `/api/skills/{slug}` | جزئیات مهارت |
+| GET | `/api/v1/auth/csrf` | دریافت CSRF اولیه |
+| POST | `/api/v1/auth/signup` | ثبت‌نام و ساخت workspace |
+| POST | `/api/v1/auth/login` | ورود |
+| GET | `/api/v1/auth/me` | حساب جاری |
+| POST | `/api/v1/auth/logout` | خروج |
+| GET | `/api/v1/auth/sessions` | نشست‌های حساب |
+| GET/POST | `/api/v1/tenants` | فهرست و ایجاد workspace |
+| GET/POST | `/api/v1/projects` | فهرست و ایجاد پروژه در tenant جاری |
+| GET/PATCH/DELETE | `/api/v1/projects/{id}` | مشاهده، ویرایش و حذف پروژه |
 
-**هشدار:** مسیرهای پروژه در MVP فعلی احراز هویت و tenant isolation ندارند؛ پیش از استفاده عمومی SaaS باید ایمن‌سازی شوند.
+مسیرهای قدیمی `/api/projects` موقتاً برای سازگاری باقی مانده‌اند، اما عمومی نیستند و همان احراز هویت، CSRF و کنترل tenant را اعمال می‌کنند. برای توسعه جدید از `/api/v1/projects` استفاده کنید.
 
-## مستندات پروژه
+## نکات امنیتی و مهاجرت داده
 
-- [ممیزی وضعیت فعلی](docs/PROJECT_AUDIT.md)
+- tenant از عضویت معتبر کاربر تعیین می‌شود؛ ارسال شناسه tenant به‌تنهایی مجوز دسترسی نیست.
+- شناسه پروژه خارج از tenant جاری با پاسخ 404 پنهان می‌شود.
+- توکن خام نشست در پایگاه داده ذخیره نمی‌شود؛ فقط hash آن نگهداری می‌شود.
+- Migration پروژه‌های قدیمی SQLite/legacy را خودکار به tenant نسبت نمی‌دهد. پیش از مهاجرت داده‌های قدیمی باید نگاشت مالک و tenant به‌صورت صریح تعریف شود.
+- downgrade در صورت وجود پروژه‌های tenant-scoped متوقف می‌شود تا داده‌ها حذف یا بازنویسی نشوند.
+
+## مستندات
+
 - [نیازمندی‌های محصول](docs/PRODUCT_REQUIREMENTS.md)
 - [معماری سیستم](docs/SYSTEM_ARCHITECTURE.md)
 - [طراحی پایگاه داده](docs/DATABASE_DESIGN.md)
@@ -64,15 +105,8 @@ pytest
 - [نقشه راه پیاده‌سازی](docs/IMPLEMENTATION_ROADMAP.md)
 - [راهبرد تست](docs/TEST_STRATEGY.md)
 - [راهنمای استقرار](docs/DEPLOYMENT_GUIDE.md)
-- [محدوده اولیه MVP](docs/01-product-scope.md)
-- [یکپارچه‌سازی Marketingskills](docs/02-marketingskills-integration.md)
+- [ممیزی پروژه](docs/PROJECT_AUDIT.md)
 
 ## منبع مهارت‌ها و مجوز
 
-کاتالوگ متادیتای ۵۳ مهارت از [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. در وضعیت فعلی فقط شناسه‌ها، دسته‌بندی‌ها و مسیرهای منبع وارد runtime شده‌اند؛ متن کامل دستورالعمل‌ها اجرا نمی‌شود.
-
-## مسیر توسعه
-
-ترتیب پیشنهادی: پایه SaaS و tenant isolation، registry گردش‌کارها، crawler امن، رابط وب، اتصال منابع داده، محتوای AI اختیاری، approval و automation، billing و گزارش‌ها، WordPress Bridge، Android و Windows، سپس آماده‌سازی تولید.
-
-برای جزئیات و release gateها به [نقشه راه](docs/IMPLEMENTATION_ROADMAP.md) مراجعه کنید.
+کاتالوگ متادیتای ۵۳ مهارت از [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) تهیه شده است. مجوز MIT و اعلان حق‌نشر در `THIRD_PARTY_LICENSES/MARKETINGSKILLS-MIT.txt` نگهداری می‌شود. در وضعیت فعلی فقط متادیتای مهارت‌ها در runtime استفاده می‌شود و متن کامل دستورالعمل‌ها به‌صورت خودکار اجرا نمی‌شود.
