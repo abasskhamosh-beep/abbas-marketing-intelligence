@@ -86,3 +86,21 @@ def test_legacy_project_routes_remain_authenticated_and_deprecated(auth_env):
     created = client.post("/api/projects", json={"name":"Legacy alias","website_url":"https://legacy.example"}, headers={"X-CSRF-Token":account["csrf_token"]})
     assert created.status_code == 201
     assert created.headers["Deprecation"] == "true"
+
+
+def test_duplicate_url_within_tenant_returns_conflict(auth_env):
+    client, _ = auth_env
+    account = signup(client)
+    headers = {"X-CSRF-Token": account["csrf_token"]}
+    first = client.post(
+        "/api/v1/projects",
+        json={"name": "First", "website_url": "https://duplicate.example"},
+        headers=headers,
+    )
+    assert first.status_code == 201
+    duplicate = client.post(
+        "/api/v1/projects",
+        json={"name": "Duplicate", "website_url": "https://duplicate.example"},
+        headers=headers,
+    )
+    assert duplicate.status_code == 409

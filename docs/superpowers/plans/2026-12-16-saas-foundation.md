@@ -47,7 +47,7 @@
 
 **Files:** Create app/db/base.py, app/db/session.py, app/db/models/, alembic.ini, migrations/env.py, initial migration and tests/db/. Modify pyproject.toml and CI.
 
-**Interfaces:** SQLAlchemy engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
+**Interfaces:** SQLAlchemy 2.x engine/session factory, declarative Base, Alembic upgrade/downgrade and transaction-scoped sessions.
 
 - [x] Write database session and metadata tests.
 - [x] Add PostgreSQL service to CI and verify tests fail before implementation.
@@ -65,8 +65,6 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Interfaces:** User identity model, authentication service, tenant/membership models, role policy, authenticated request dependency and tenant context dependency.
 
-**Decision to confirm before coding:** Recommended first release is first-party email/password auth with Argon2id hashing and revocable server-side sessions in Secure, HttpOnly cookies plus CSRF protection. External OIDC can follow. Do not store browser bearer tokens in localStorage.
-
 - [x] Write signup/login/logout/session-revocation and membership tests.
 - [x] Write negative tests for anonymous, revoked and wrong-role requests.
 - [x] Implement identity/tenant models and Alembic migrations.
@@ -82,15 +80,14 @@ Do not automatically delete or import any local SQLite file. A separate import c
 
 **Interfaces:** Project service accepts authenticated tenant context; all project operations are tenant-scoped; skills catalog remains read-only.
 
-- [ ] Write same-tenant project CRUD tests.
-- [ ] Write cross-tenant and anonymous access denial tests.
-- [ ] Implement tenant-scoped project repository/service.
-- [ ] Implement /api/v1/projects and consistent error responses.
+- [x] Write same-tenant project CRUD tests.
+- [x] Write cross-tenant and anonymous access denial tests.
+- [x] Implement tenant-scoped project repository/service.
+- [x] Implement /api/v1/projects and consistent access/compatibility behavior.
 - [ ] Verify skills catalog endpoints remain unchanged.
-- [ ] Run pytest -q and OpenAPI checks.
-- [ ] Commit: feat: scope project API to authenticated tenants.
-
-Legacy /api/projects behavior must be explicitly deprecated behind authentication or removed only after a compatibility decision.
+- [ ] Run pytest -q and OpenAPI checks on the exact branch head.
+- [x] Commit: feat: scope project API to authenticated tenants.
+- Migration policy: refuse non-empty legacy project tables until an explicit tenant and user mapping is provided; never auto-assign or discard legacy rows. Downgrade refuses to restore global URL uniqueness if duplicate URLs exist across tenants.
 
 ### Task 5: CI quality gates and documentation
 

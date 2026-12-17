@@ -1,7 +1,7 @@
 """SQLAlchemy engine and transaction-scoped session utilities."""
+from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import lru_cache
-from collections.abc import Iterator
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -34,11 +34,7 @@ def get_engine() -> Engine:
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Create a session factory bound to an engine."""
-    return sessionmaker(
-        bind=engine,
-        autoflush=False,
-        expire_on_commit=False,
-    )
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
 @lru_cache(maxsize=1)
@@ -47,10 +43,16 @@ def get_session_factory() -> sessionmaker[Session]:
     return create_session_factory(get_engine())
 
 
+def dispose_engine() -> None:
+    """Dispose the process-wide engine and clear cached factories."""
+    if get_engine.cache_info().currsize:
+        get_engine().dispose()
+    get_session_factory.cache_clear()
+    get_engine.cache_clear()
+
+
 @contextmanager
-def session_scope(
-    factory: sessionmaker[Session] | None = None,
-) -> Iterator[Session]:
+def session_scope(factory: sessionmaker[Session] | None = None) -> Iterator[Session]:
     """Yield one session and commit or roll back its transaction atomically."""
     session_factory = factory or get_session_factory()
     with session_factory.begin() as session:
