@@ -129,6 +129,7 @@ function renderProjects(projects) {
       edit.type = "button";
       edit.className = "row-action";
       edit.dataset.action = "edit";
+      edit.dataset.i18n = "editProject";
       edit.dataset.projectId = project.id;
       edit.textContent = translations[language].editProject;
       actionsCell.append(edit);
@@ -138,6 +139,7 @@ function renderProjects(projects) {
       remove.type = "button";
       remove.className = "row-action danger";
       remove.dataset.action = "delete";
+      remove.dataset.i18n = "deleteProject";
       remove.dataset.projectId = project.id;
       remove.textContent = translations[language].deleteProject;
       actionsCell.append(remove);
@@ -291,8 +293,8 @@ $("#project-form").addEventListener("submit", async (event) => {
       })
     });
     $("#project-dialog").close();
-    await loadProjects();
     toast(translations[language].projectSaved);
+    try { await loadProjects(); } catch { toast(translations[language].loadFailed); }
   } catch (cause) {
     error.textContent = cause.message || translations[language].loadFailed;
     error.hidden = false;
@@ -317,8 +319,8 @@ $("#project-rows").addEventListener("click", async (event) => {
   button.disabled = true;
   try {
     await api("/api/v1/projects/" + encodeURIComponent(project.id), { method: "DELETE" });
-    await loadProjects();
     toast(translations[language].projectDeleted);
+    try { await loadProjects(); } catch { toast(translations[language].loadFailed); }
   } catch (cause) {
     toast(cause.message || translations[language].loadFailed);
     button.disabled = false;
