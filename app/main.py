@@ -7,6 +7,7 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.projects import legacy_router as legacy_projects_router
 from app.api.v1.projects import router as projects_router
 from app.api.v1.tenants import router as tenants_router
+from app.api.v1.workflows import router as workflows_router
 from app.db.session import dispose_engine
 from app.skills_catalog import get_skill, list_skills, load_catalog
 
@@ -29,6 +30,7 @@ app.include_router(auth_router)
 app.include_router(tenants_router)
 app.include_router(projects_router)
 app.include_router(legacy_projects_router)
+app.include_router(workflows_router)
 
 
 @app.get("/health")

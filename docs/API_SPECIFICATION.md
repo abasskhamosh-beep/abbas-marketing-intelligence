@@ -7,7 +7,7 @@
 - Stable versioned base path: `/api/v1`.
 - JSON UTF-8, UTC ISO-8601 timestamps.
 - OpenAPI generated from FastAPI.
-- Authentication required except explicitly public health and read-only skill-catalog routes.
+- Authentication required except explicitly public health, read-only skill catalog and static read-only workflow registry routes.
 - Tenant context is derived from authenticated membership. `X-Tenant-ID` selects only a tenant the authenticated user belongs to.
 - When a user belongs to multiple tenants, `X-Tenant-ID` is required; otherwise the sole membership is selected.
 - UUIDs are identifiers, not authorization credentials.
@@ -20,6 +20,8 @@
 | GET | /api/skills | Public, read-only | Implemented |
 | GET | /api/skills/categories | Public, read-only | Implemented |
 | GET | /api/skills/{slug} | Public, read-only | Implemented |
+| GET | /api/v1/workflows | Public, static, read-only | Implemented |
+| GET | /api/v1/workflows/{slug} | Public, static, read-only | Implemented |
 | GET | /api/v1/auth/csrf | Public CSRF bootstrap | Implemented |
 | POST | /api/v1/auth/signup | Pre-auth CSRF | Implemented |
 | POST | /api/v1/auth/login | Pre-auth CSRF | Implemented |
@@ -32,6 +34,22 @@
 | GET | /api/v1/projects/{id} | Tenant member | Implemented |
 | PATCH | /api/v1/projects/{id} | Owner/admin/member + CSRF | Implemented |
 | DELETE | /api/v1/projects/{id} | Owner/admin + CSRF | Implemented |
+
+## Workflow registry
+
+The workflow registry exposes only static manifest metadata. It does not execute imported `SKILL.md` content, call external providers, crawl websites, create content, or mutate customer systems.
+
+Each manifest includes:
+- Stable slug, display name, category and description.
+- References to one or more source skills in the 53-entry catalog.
+- Status and execution mode.
+- Explicit executable flag and permission scopes.
+- Approval requirement and evidence requirements.
+- Input and output JSON Schema contracts.
+
+The initial seven candidates — `seo-audit`, `ai-seo`, `schema`, `competitor-profiling`, `content-strategy`, `analytics`, and `cro` — are all `planned`, use `execution_mode=none`, set `executable=false`, and declare no permission scopes. A planned manifest cannot be marked executable by registry validation.
+
+No workflow-run, approval, provider-connection or mutation endpoint exists in this slice.
 
 ## Project API
 
@@ -66,11 +84,11 @@ The broader standard error envelope, pagination, idempotency and request IDs rem
 
 | Namespace | Resource examples | Phase |
 |---|---|---|
+| /api/v1/workflows/runs | workflow execution jobs and evidence | Future; not implemented |
 | /api/v1/integrations | providers, connections, sync status | Integrations |
 | /api/v1/seo | audit requests, crawl jobs, findings | SEO |
 | /api/v1/research | keywords, competitors, observations | Research |
 | /api/v1/content | briefs, drafts, revisions, calendars | Content |
-| /api/v1/workflows | definitions, runs, evidence | Workflow |
 | /api/v1/approvals | pending approvals, decisions | Governance |
 | /api/v1/automations | rules, schedules, history | Automation |
 | /api/v1/reports | report jobs, exports | Reporting |
