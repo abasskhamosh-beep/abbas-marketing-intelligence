@@ -21,7 +21,7 @@ def test_initial_migration_upgrade_and_downgrade_round_trip():
         command.upgrade(alembic_config, "head")
 
         inspector = inspect(engine)
-        assert inspector.has_table("projects")
+        assert {"projects", "users", "tenants", "memberships", "user_sessions"} <= set(inspector.get_table_names())
         assert {"id", "name", "website_url", "created_at"} <= {
             column["name"] for column in inspector.get_columns("projects")
         }
@@ -29,8 +29,9 @@ def test_initial_migration_upgrade_and_downgrade_round_trip():
 
         command.downgrade(alembic_config, "base")
         assert not inspect(engine).has_table("projects")
+        assert not inspect(engine).has_table("users")
 
         command.upgrade(alembic_config, "head")
-        assert inspect(engine).has_table("projects")
+        assert inspect(engine).has_table("user_sessions")
     finally:
         engine.dispose()
