@@ -156,3 +156,17 @@ The first schema increment is now implemented in the feature branch:
 - No enqueue endpoint, queue adapter, scheduler, worker, lease-claiming routine, network execution, or public crawl capability has been implemented.
 
 The model and migration are a durable persistence contract only. The next increment should add a deterministic queue interface and lifecycle service with concurrency/idempotency tests before any worker is connected. The execution plan's target-state names above are conceptual; the implemented database states are the five values listed in this section.
+
+
+## Implementation update — tenant-safe job application service
+
+The next increment adds `app/crawler/job_service.py`:
+
+- `enqueue_crawl_job` verifies the requester belongs to the supplied membership, resolves the project inside that tenant, and requires the requested URL to use the registered project's exact HTTP(S) origin.
+- Optional idempotency keys are tenant-scoped. Repeating the same key and payload returns the existing job; reusing the key for a different project or URL is rejected.
+- Retry limits are bounded to 1–10 attempts (default 3).
+- `list_crawl_jobs` reads only the selected tenant/project history and limits requests to 1–100 records.
+- `cancel_pending_crawl_job` cancels only pending jobs. Running and terminal jobs remain unchanged.
+- Tests cover pending creation, tenant/requester isolation, origin checks, idempotency, listing and cancellation.
+
+This is an application-level persistence service, not a queue adapter. It does not dispatch jobs, claim leases, perform network access, or expose an HTTP endpoint. A pending row will remain pending until a separately isolated worker/queue integration is designed, implemented and verified. The worker must still apply the existing SSRF-safe transport policy on every request and redirect hop; matching the project's origin here is an additional ownership boundary, not a replacement for network controls.
