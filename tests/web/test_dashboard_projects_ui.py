@@ -41,3 +41,13 @@ def test_project_form_exposes_validation_and_live_error_feedback() -> None:
     assert 'role="alert"' in page
     assert "project-form-error" in page
     assert "reportValidity()" in script
+
+
+
+def test_project_actions_follow_workspace_membership_roles() -> None:
+    script = (WEB_ROOT / "app.js").read_text(encoding="utf-8")
+
+    assert '["owner", "admin", "member"].includes(currentTenantRole)' in script
+    assert '["owner", "admin"].includes(currentTenantRole)' in script
+    assert 'currentTenantRole = event.target.selectedOptions[0]?.dataset.role' in script
+    assert 'newProject.hidden = !canEdit' in script
