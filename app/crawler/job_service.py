@@ -3,7 +3,7 @@
 This module persists job intent only. It never fetches URLs, schedules work,
 claims leases, or starts a worker in the API process.
 """
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
 from uuid import UUID
 
