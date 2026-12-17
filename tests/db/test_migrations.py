@@ -68,7 +68,7 @@ def test_project_migration_refuses_downgrade_when_project_rows_exist(migration_c
              "name": "Keep me", "url": "https://keep.example"},
         )
 
-    with pytest.raises(RuntimeError, match="cannot downgrade.*project rows"):
+    with pytest.raises(RuntimeError, match="(?i)cannot downgrade.*project rows"):
         command.downgrade(config, "0002_identity_tenancy")
 
     with engine.connect() as connection:
