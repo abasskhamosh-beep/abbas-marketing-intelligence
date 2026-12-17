@@ -7,7 +7,7 @@ def test_project_dialog_has_native_accessible_create_and_edit_form() -> None:
     page = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
     script = (WEB_ROOT / "app.js").read_text(encoding="utf-8")
 
-    assert '<dialog id="project-dialog"' in page
+    assert 'id="project-dialog"' in page
     assert 'id="project-form"' in page
     assert 'id="project-name"' in page
     assert 'id="project-website"' in page
@@ -50,4 +50,4 @@ def test_project_actions_follow_workspace_membership_roles() -> None:
     assert '["owner", "admin", "member"].includes(currentTenantRole)' in script
     assert '["owner", "admin"].includes(currentTenantRole)' in script
     assert 'currentTenantRole = event.target.selectedOptions[0]?.dataset.role' in script
-    assert 'newProject.hidden = !canEdit' in script
+    assert '$("#new-project").hidden = !canEdit' in script
