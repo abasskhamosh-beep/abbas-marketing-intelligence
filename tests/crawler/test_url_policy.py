@@ -1,4 +1,7 @@
 """Tests for crawler outbound destination policy."""
+import asyncio
+import socket
+
 import pytest
 
 from app.crawler.url_policy import URLPolicyError, validate_target
@@ -83,9 +86,6 @@ def test_redirect_target_must_be_validated_independently() -> None:
 
 
 """Tests for the crawler's IP-pinned transport primitive."""
-import asyncio
-import socket
-
 from app.crawler.transport import _PinnedResolver
 from app.crawler.url_policy import ValidatedTarget
 
