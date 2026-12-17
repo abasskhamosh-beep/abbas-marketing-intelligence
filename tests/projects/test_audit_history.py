@@ -60,6 +60,7 @@ def test_audit_history_is_persisted_and_scoped_to_project_and_tenant(auth_env):
             )
         )
         project = db.get(Project, project_id)
+        assert project is not None
         user = db.get(User, UUID(account["user"]["id"]))
         saved = create_audit_run(db, membership, user, project_id, result)
         audit_id = saved.id
@@ -115,6 +116,7 @@ def test_audit_persistence_rejects_results_from_a_different_origin(auth_env):
             )
         )
         project = db.get(Project, project_id)
+        assert project is not None
         user = db.get(User, UUID(account["user"]["id"]))
         with pytest.raises(ValueError, match="same origin"):
             create_audit_run(db, membership, user, project_id, result)
