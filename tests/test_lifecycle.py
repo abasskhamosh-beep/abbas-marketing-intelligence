@@ -52,7 +52,12 @@ def test_production_rejects_short_secret_key():
 
 def test_production_requires_postgresql_database_url():
     with pytest.raises(ValidationError):
-        Settings(app_env="production", secret_key="x" * 32, _env_file=None)
+        Settings(
+            app_env="production",
+            secret_key="x" * 32,
+            database_url=None,
+            _env_file=None,
+        )
 
 
 def test_production_accepts_secret_key_and_postgresql_database_url():
