@@ -4,6 +4,8 @@ import socket
 
 import pytest
 
+from app.crawler.transport import _PinnedResolver
+from app.crawler.url_policy import ValidatedTarget
 from app.crawler.url_policy import URLPolicyError, validate_target
 
 
@@ -85,9 +87,6 @@ def test_redirect_target_must_be_validated_independently() -> None:
 
 
 
-"""Tests for the crawler's IP-pinned transport primitive."""
-from app.crawler.transport import _PinnedResolver
-from app.crawler.url_policy import ValidatedTarget
 
 
 def test_pinned_resolver_returns_only_approved_addresses() -> None:
