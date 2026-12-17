@@ -185,3 +185,16 @@ The feature branch now includes a queue-neutral lifecycle service in `app/crawle
 - Tests cover claim exclusivity, attempt counting, owner-only heartbeat/completion/failure, expired lease rejection and recovery, retry exhaustion, and invalid lease/worker input.
 
 These transitions are database primitives only. There is still no queue adapter, claim-next scheduler, heartbeat process, worker runtime, endpoint, network execution, independent egress isolation, robots policy, quotas, or production deployment. PostgreSQL concurrency behavior must receive dedicated integration testing before connecting a real queue or worker; the current CI suite is not a substitute for deployed network-isolation verification.
+
+## Implementation update — concurrency and stale-worker hardening
+
+The lifecycle service now includes the following additional safeguards:
+
+- Pending-job cancellation is a single conditional SQL UPDATE scoped to tenant, project, job ID, and `status = 'pending'`. This prevents a stale ORM read from overwriting a concurrent worker claim.
+- Every claim increments `attempt_count`. Lease renewal, completion, and failure must present that exact attempt number as a fencing generation in addition to the worker identity and unexpired lease. A delayed process from attempt 1 cannot mutate a job after attempt 2 has been claimed, even if the worker identity string is reused.
+- The attempt generation is already persisted in the job row; no additional migration is required.
+- `claim_next_crawl_job` now selects the oldest eligible pending job with PostgreSQL `FOR UPDATE SKIP LOCKED`, then performs the conditional claim while retaining the row lock in the caller's transaction. It deliberately rejects non-PostgreSQL dialects rather than implying SQLite provides equivalent queue concurrency semantics.
+- A PostgreSQL CI integration test holds the first worker's transaction open while a second worker claims another row, verifying distinct claims under row-lock skipping.
+- Enqueue validation now rejects non-string URLs and boolean retry limits instead of allowing Python's bool-as-int behavior.
+
+The worker must commit the claim transaction immediately, then perform work outside the database transaction. The attempt count is a fencing token for database state transitions; it does not make external side effects exactly-once. Any future worker pipeline must remain idempotent and treat execution as at-least-once.
